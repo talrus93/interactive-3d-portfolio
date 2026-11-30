@@ -25,6 +25,10 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 
 document.querySelector("#app").appendChild(renderer.domElement);
 
+const controls = new OrbitControls(camera, renderer.domElement);
+
+controls.enableDamping = true;
+
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
@@ -42,6 +46,10 @@ scene.add(keyLight);
 
 let cabinet = null;
 let animations = [];
+let mixer = null;
+const timer = new THREE.Timer();
+
+timer.connect(document);
 
 loader.load(
   "/models/CV_3d_web_ready_v3.glb",
@@ -49,6 +57,7 @@ loader.load(
     cabinet = gltf.scene;
     animations = gltf.animations;
     scene.add(cabinet);
+    mixer = new THREE.AnimationMixer(cabinet);
     cabinet.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(cabinet);
     const center = box.getCenter(new THREE.Vector3());
@@ -66,6 +75,13 @@ loader.load(
     controls.update();
     console.log("GLB loaded successfully");
     console.log("Animations:", animations);
+    console.table(
+      animations.map((clip) => ({
+        name: clip.name,
+        duration: clip.duration,
+        tracks: clip.tracks.length,
+      })),
+    );
   },
 
   undefined,
@@ -74,12 +90,35 @@ loader.load(
   },
 );
 
-const controls = new OrbitControls(camera, renderer.domElement);
+function playAnimation(name) {
+  if (!mixer) {
+    console.warn("Cabinet is not loaded yet");
+    return;
+  }
+  const clip = animations.find((clip) => clip.name === name);
+  if (!clip) {
+    console.warn("Animation not found:", name);
+    return;
+  }
 
-controls.enableDamping = true;
+  const action = mixer.clipAction(clip);
+  action.reset();
+  action.setEffectiveTimeScale(1);
+  action.setEffectiveWeight(1);
+  action.setLoop(THREE.LoopOnce, 1);
+  action.clampWhenFinished = true;
+  action.play();
+  console.log("Playing animation:", clip.name);
+}
+window.playAnimation = playAnimation;
 
 function animate() {
   requestAnimationFrame(animate);
+  timer.update();
+  const delta = timer.getDelta();
+  if (mixer) {
+    mixer.update(delta);
+  }
   controls.update();
   renderer.render(scene, camera);
 }
