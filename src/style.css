@@ -86,3 +86,7 @@ canvas {
   margin: 0;
   line-height: 1.6;
 }
+
+.folder-content[hidden] {
+  display: none;
+}

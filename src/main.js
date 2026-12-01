@@ -15,6 +15,8 @@ import { createContentController } from "./content/contentController.js";
 import { createTabRegistry } from "./cabinet/tabRegistry.js";
 import { createFolderContent } from "./ui/folderContent.js";
 
+import { createTabLabel } from "./cabinet/tabLabels.js";
+
 const loader = new GLTFLoader();
 const app = document.querySelector("#app");
 
@@ -68,6 +70,25 @@ loader.load(
 
     const contentController = createContentController(cabinetController);
     const tabRegistry = createTabRegistry(cabinet);
+
+    const firstTab = tabRegistry.getAllTabs()[0];
+    firstTab.object.geometry.computeBoundingBox();
+    console.log("Tab local bounds:", firstTab.object.geometry.boundingBox);
+
+    console.log(
+      "Tab world scale:",
+      firstTab.object.getWorldScale(new THREE.Vector3()),
+    );
+
+    console.log("Tab local rotation:", firstTab.object.rotation);
+
+    console.table(
+      tabRegistry.getAllTabs().map((tab) => ({
+        name: tab.object.name,
+        drawer: tab.drawerNumber,
+        section: tab.sectionId,
+      })),
+    );
 
     createCabinetInteractions(
       renderer.domElement,

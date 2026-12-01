@@ -5,19 +5,19 @@ const tabDefinitions = {
     skills: "FLD_03",
   },
   2: {
-    experience: "REPLACE_WITH_ACTUAL_NAME",
-    projects: "REPLACE_WITH_ACTUAL_NAME",
-    skills: "REPLACE_WITH_ACTUAL_NAME",
+    experience: "FLD_02_01",
+    projects: "FLD_02_02",
+    skills: "FLD_02_03",
   },
   3: {
-    experience: "REPLACE_WITH_ACTUAL_NAME",
-    projects: "REPLACE_WITH_ACTUAL_NAME",
-    skills: "REPLACE_WITH_ACTUAL_NAME",
+    experience: "FLD_03_01",
+    projects: "FLD_03_02",
+    skills: "FLD_03_03",
   },
   4: {
-    experience: "REPLACE_WITH_ACTUAL_NAME",
-    projects: "REPLACE_WITH_ACTUAL_NAME",
-    skills: "REPLACE_WITH_ACTUAL_NAME",
+    experience: "FLD_04_01",
+    projects: "FLD_04_02",
+    skills: "FLD_04_03",
   },
 };
 
@@ -54,8 +54,16 @@ export function createTabRegistry(cabinet) {
     }
     return null;
   }
+
+  function getAllTabs() {
+    return Array.from(tabs.entries()).map(([object, metadata]) => ({
+      object,
+      ...metadata,
+    }));
+  }
   console.log("Registered physical tabs:", tabs.size);
   return {
     findTab,
+    getAllTabs,
   };
 }
