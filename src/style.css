@@ -58,3 +58,54 @@ canvas {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+.folder-content {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 10;
+
+  width: min(280px, calc(100% - 80px));
+  padding: 20px;
+
+  background: #f7f3e8;
+  color: #292521;
+
+  border-radius: 8px;
+
+  font-family: system-ui, sans-serif;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.folder-content {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 10;
+
+  width: min(280px, calc(100% - 80px));
+  padding: 20px;
+
+  background: #f7f3e8;
+  color: #292521;
+
+  border-radius: 8px;
+
+  font-family: system-ui, sans-serif;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.folder-content h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.folder-content p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.folder-content p {
+  margin: 0;
+  line-height: 1.6;
+}

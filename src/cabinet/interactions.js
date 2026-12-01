@@ -1,6 +1,13 @@
 import * as THREE from "three";
 
-export function createCabinetInteractions(canvas, camera, cabinet, controller) {
+export function createCabinetInteractions(
+  canvas,
+  camera,
+  cabinet,
+  controller,
+  tabRegistry,
+  contentController,
+) {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
 
@@ -35,6 +42,35 @@ export function createCabinetInteractions(canvas, camera, cabinet, controller) {
     return null;
   }
 
+  function getInteractionTarget(object) {
+    const state = controller.getState();
+    if (state.phase !== "closed" && state.phase !== "open") {
+      return null;
+    }
+    const tab = tabRegistry.findTab(object);
+    if (tab) {
+      if (state.phase === "open" && state.activeDrawer === tab.drawerNumber) {
+        return {
+          type: "tab",
+          ...tab,
+        };
+      }
+
+      return null;
+    }
+    const drawerNumber = getDrawerNumber(object);
+    if (drawerNumber === null) {
+      return null;
+    }
+    if (state.phase === "open" && state.activeDrawer === drawerNumber) {
+      return null;
+    }
+    return {
+      type: "drawer",
+      drawerNumber,
+    };
+  }
+
   function canInteract() {
     const { phase } = controller.getState();
 
@@ -47,9 +83,9 @@ export function createCabinetInteractions(canvas, camera, cabinet, controller) {
     }
 
     const object = getClickedObject(event);
-    const drawerNumber = getDrawerNumber(object);
+    const target = getInteractionTarget(object);
 
-    canvas.style.cursor = drawerNumber !== null ? "pointer" : "default";
+    canvas.style.cursor = target !== null ? "pointer" : "default";
   }
 
   let pointerStart = null;
@@ -104,14 +140,20 @@ export function createCabinetInteractions(canvas, camera, cabinet, controller) {
     }
 
     const object = getClickedObject(event);
-    if (!object) {
+    const target = getInteractionTarget(object);
+
+    if (!target) {
       return;
     }
-    const drawerNumber = getDrawerNumber(object);
-    console.log("Clicked object:", object.name);
-    console.log("Drawer number:", drawerNumber);
-    if (drawerNumber !== null) {
-      controller.selectDrawer(drawerNumber);
+    console.log("Interaction target:", target);
+
+    if (target.type === "tab") {
+      contentController.selectSection(target.sectionId);
+      return;
+    }
+
+    if (target.type === "drawer") {
+      controller.selectDrawer(target.drawerNumber);
     }
   }
 

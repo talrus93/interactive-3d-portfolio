@@ -11,6 +11,10 @@ import { createCabinetController } from "./cabinet/cabinetController.js";
 import { createCabinetInteractions } from "./cabinet/interactions.js";
 import { createCabinetControls } from "./ui/cabinetControls.js";
 
+import { createContentController } from "./content/contentController.js";
+import { createTabRegistry } from "./cabinet/tabRegistry.js";
+import { createFolderContent } from "./ui/folderContent.js";
+
 const loader = new GLTFLoader();
 const app = document.querySelector("#app");
 
@@ -44,14 +48,20 @@ loader.load(
     const sequences = createFolderSequences(animationPlayer.playAnimation);
     cabinetController = createCabinetController(sequences);
 
+    const contentController = createContentController(cabinetController);
+    const tabRegistry = createTabRegistry(cabinet);
+
     createCabinetInteractions(
       renderer.domElement,
       camera,
       cabinet,
       cabinetController,
+      tabRegistry,
+      contentController,
     );
 
     createCabinetControls(app, cabinetController);
+    createFolderContent(app, contentController);
 
     frameObject(cabinet, camera, controls);
 
