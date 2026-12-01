@@ -8,7 +8,7 @@ export function createCabinetInteractions(canvas, camera, cabinet, controller) {
     const rect = canvas.getBoundingClientRect();
     pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
 
-    pointer.y = ((event.clientY - rect.top) / rect.height) * 2 + 1;
+    pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
 
     camera.updateWorldMatrix(true, false);
     cabinet.updateWorldMatrix(true, true);
@@ -29,10 +29,10 @@ export function createCabinetInteractions(canvas, camera, cabinet, controller) {
       const match = current.name.match(/^DRW_0([1-4])_Root$/);
       if (match) {
         return Number(match[1]);
-        current = current.parent;
       }
-      return null;
+      current = current.parent;
     }
+    return null;
   }
 
   let pointerStart = null;
@@ -66,7 +66,6 @@ export function createCabinetInteractions(canvas, camera, cabinet, controller) {
       pointerStart.dragged = true;
     }
   }
-
 
   function onPointerUp(event) {
     if (!pointerStart || event.pointerId !== pointerStart.id) {
