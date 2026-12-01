@@ -37,6 +37,14 @@ export function createTabCalibration(canvas, camera, cabinet, tabRegistry) {
 
       const clickedTab = hit ? tabRegistry.findTab(hit.object) : null;
 
+      console.log("Calibration diagnostics:", {
+        requestedDrawer: drawerNumber,
+        requestedSection: sectionId,
+        hitObject: hit?.object?.name,
+        hasFace: Boolean(hit?.face),
+        detectedTab: clickedTab,
+      });
+
       if (
         !hit?.face ||
         clickedTab?.drawerNumber !== drawerNumber ||
@@ -47,6 +55,8 @@ export function createTabCalibration(canvas, camera, cabinet, tabRegistry) {
       }
 
       const localMatrix = getSurfacePlacement(tab.object, hit, camera);
+
+      localMatrix.multiply(new THREE.Matrix4().makeRotationZ(-Math.PI / 2));
 
       const previousLabel = tab.object.getObjectByName(
         `Label_${tab.object.name}`,
@@ -67,9 +77,12 @@ export function createTabCalibration(canvas, camera, cabinet, tabRegistry) {
         `${drawerNumber}:${sectionId}`,
         JSON.stringify(localMatrix.toArray()),
       );
+
+      canvas.removeEventListener("pointerup", onCalibrationClick);
+      console.log("Calibration completed successfully");
     }
 
-    canvas.addEventListener("pointerup", onCalibrationClick, { once: true });
+    canvas.addEventListener("pointerup", onCalibrationClick);
 
     console.log("Click the center of the tab:", tab.object.name);
   }

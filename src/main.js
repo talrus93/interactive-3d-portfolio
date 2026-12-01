@@ -89,15 +89,6 @@ loader.load(
 
       console.log("Tab local rotation:", firstTab.object.rotation);
     }
-    firstTab.object.geometry.computeBoundingBox();
-    console.log("Tab local bounds:", firstTab.object.geometry.boundingBox);
-
-    console.log(
-      "Tab world scale:",
-      firstTab.object.getWorldScale(new THREE.Vector3()),
-    );
-
-    console.log("Tab local rotation:", firstTab.object.rotation);
 
     console.table(
       tabRegistry.getAllTabs().map((tab) => ({
