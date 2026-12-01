@@ -8,6 +8,7 @@ import { createAnimationPlayer } from "./cabinet/animationPlayer.js";
 import { createFolderSequences } from "./cabinet/folderSequences.js";
 
 import { createCabinetController } from "./cabinet/cabinetController.js";
+import { createCabinetInteractions } from "./cabinet/interactions.js";
 
 const loader = new GLTFLoader();
 const app = document.querySelector("#app");
@@ -27,10 +28,27 @@ loader.load(
     const cabinet = gltf.scene;
     const animations = gltf.animations;
     scene.add(cabinet);
+    const objectList = [];
+    cabinet.traverse((object) => {
+      objectList.push({
+        name: object.name,
+        type: object.type,
+        parent: object.parent?.name,
+      });
+    });
+    console.table(objectList);
+
     animationPlayer = createAnimationPlayer(cabinet, animations);
 
     const sequences = createFolderSequences(animationPlayer.playAnimation);
     cabinetController = createCabinetController(sequences);
+
+    createCabinetInteractions(
+      renderer.domElement,
+      camera,
+      cabinet,
+      cabinetController,
+    );
 
     frameObject(cabinet, camera, controls);
 

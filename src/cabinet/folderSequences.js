@@ -33,10 +33,10 @@ export function createFolderSequences(playAnimation) {
     }
 
     if (!(await playAnimation(`FLD_${id}_Cover`, -1))) {
-      return;
+      return false;
     }
     if (!(await playAnimation(`FLD_${id}_Present`, -1))) {
-      return;
+      return false;
     }
     return await playAnimation(`DRW_${id}_Open`, -1);
   }
