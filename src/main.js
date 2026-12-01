@@ -9,6 +9,7 @@ import { createFolderSequences } from "./cabinet/folderSequences.js";
 
 import { createCabinetController } from "./cabinet/cabinetController.js";
 import { createCabinetInteractions } from "./cabinet/interactions.js";
+import { createCabinetControls } from "./ui/cabinetControls.js";
 
 const loader = new GLTFLoader();
 const app = document.querySelector("#app");
@@ -49,6 +50,8 @@ loader.load(
       cabinet,
       cabinetController,
     );
+
+    createCabinetControls(app, cabinetController);
 
     frameObject(cabinet, camera, controls);
 

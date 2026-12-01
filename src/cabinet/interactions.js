@@ -35,6 +35,23 @@ export function createCabinetInteractions(canvas, camera, cabinet, controller) {
     return null;
   }
 
+  function canInteract() {
+    const { phase } = controller.getState();
+
+    return phase === "closed" || phase === "open";
+  }
+
+  function updateHover(event) {
+    if (!canInteract()) {
+      return;
+    }
+
+    const object = getClickedObject(event);
+    const drawerNumber = getDrawerNumber(object);
+
+    canvas.style.cursor = drawerNumber !== null ? "pointer" : "default";
+  }
+
   let pointerStart = null;
   const dragThreshold = 6;
 
@@ -55,7 +72,15 @@ export function createCabinetInteractions(canvas, camera, cabinet, controller) {
     };
   }
   function onPointerMove(event) {
-    if (!pointerStart || event.pointerId !== pointerStart.id) {
+    if (!pointerStart) {
+      if (event.pointerType === "mouse" && event.buttons === 0) {
+        updateHover(event);
+      }
+
+      return;
+    }
+
+    if (event.pointerId !== pointerStart.id) {
       return;
     }
     const distance = Math.hypot(
@@ -92,7 +117,20 @@ export function createCabinetInteractions(canvas, camera, cabinet, controller) {
 
   function cancelPointer() {
     pointerStart = null;
+
+    if (canInteract()) {
+      canvas.style.cursor = "default";
+    }
   }
+  const unsubscribe = controller.subscribe(({ phase }) => {
+    if (phase === "error") {
+      canvas.style.cursor = "not-allowed";
+    } else if (canInteract()) {
+      canvas.style.cursor = "default";
+    } else {
+      canvas.style.cursor = "wait";
+    }
+  });
 
   canvas.addEventListener("pointerdown", onPointerDown);
   canvas.addEventListener("pointermove", onPointerMove);
@@ -102,6 +140,9 @@ export function createCabinetInteractions(canvas, camera, cabinet, controller) {
   canvas.addEventListener("lostpointercapture", cancelPointer);
 
   function dispose() {
+    unsubscribe();
+
+    canvas.style.cursor = "default";
     canvas.removeEventListener("pointerdown", onPointerDown);
     canvas.removeEventListener("pointermove", onPointerMove);
     canvas.removeEventListener("pointerup", onPointerUp);

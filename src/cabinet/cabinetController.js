@@ -1,6 +1,7 @@
 export function createCabinetController(sequences) {
   let phase = "closed";
   let activeDrawer = null;
+  const listeners = new Set();
 
   function getState() {
     return {
@@ -9,18 +10,40 @@ export function createCabinetController(sequences) {
     };
   }
 
+  function subscribe(listener) {
+    listeners.add(listener);
+
+    listener(getState());
+
+    return () => {
+      listeners.delete(listener);
+    };
+  }
+
+  function setState(nextPhase, nextDrawer = activeDrawer) {
+    phase = nextPhase;
+    activeDrawer = nextDrawer;
+    for (const listener of listeners) {
+      try {
+        listener(getState());
+      } catch (error) {
+        console.error("State listener failed:", error);
+      }
+    }
+  }
+
   function isBusy() {
     return phase === "opening" || phase === "closing" || phase === "switching";
   }
 
   async function runOperation(nextPhase, operation) {
-    phase = nextPhase;
+    setState(nextPhase);
 
     try {
       await operation();
       return true;
     } catch (error) {
-      phase = "error";
+      setState("error");
       console.error("Cabinet operation failed:", error);
       return false;
     }
@@ -50,16 +73,16 @@ export function createCabinetController(sequences) {
           throw new Error("Could not close the active drawer");
         }
 
-        activeDrawer = null;
+        setState(phase, null);
       }
-      activeDrawer = drawerNumber;
+      setState(phase, drawerNumber);
 
       const opened = await sequences.openFolderSequence(drawerNumber);
 
       if (!opened) {
         throw new Error("Could not open the selected drawer");
       }
-      phase = "open";
+      setState("open");
     });
   }
 
@@ -76,13 +99,13 @@ export function createCabinetController(sequences) {
       if (!closed) {
         throw new Error("Could not close the active drawer");
       }
-      activeDrawer = null;
-      phase = "closed";
+      setState("closed", null);
     });
   }
 
   return {
     getState,
+    subscribe,
     selectDrawer,
     closeActiveDrawer,
   };
