@@ -1,0 +1,80 @@
+import * as THREE from "three";
+
+import { getSurfacePlacement } from "../graphics/surfacePlacement.js";
+
+import { attachTabLabel } from "./tabLabels.js";
+
+import { sections } from "../content/portfolioData.js";
+
+export function createTabCalibration(canvas, camera, cabinet, tabRegistry) {
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  function calibrate(drawerNumber, sectionId) {
+    const tab = tabRegistry
+      .getAllTabs()
+      .find(
+        (entry) =>
+          entry.drawerNumber === drawerNumber && entry.sectionId === sectionId,
+      );
+    if (!tab) {
+      console.warn("Calibration tab not found");
+      return;
+    }
+    const section = sections.find((entry) => entry.id === sectionId);
+    if (!section) {
+      return;
+    }
+    function onCalibrationClick(event) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      camera.updateWorldMatrix(true, false);
+      cabinet.updateWorldMatrix(true, true);
+
+      raycaster.setFromCamera(pointer, camera);
+      const hit = raycaster.intersectObject(cabinet, true)[0];
+
+      const clickedTab = hit ? tabRegistry.findTab(hit.object) : null;
+
+      if (
+        !hit?.face ||
+        clickedTab?.drawerNumber !== drawerNumber ||
+        clickedTab?.sectionId !== sectionId
+      ) {
+        console.warn("Click the requested physical tab");
+        return;
+      }
+
+      const localMatrix = getSurfacePlacement(tab.object, hit, camera);
+
+      const previousLabel = tab.object.getObjectByName(
+        `Label_${tab.object.name}`,
+      );
+
+      if (previousLabel) {
+        previousLabel.removeFromParent();
+
+        previousLabel.geometry.dispose();
+        previousLabel.material.map.dispose();
+        previousLabel.material.dispose();
+      }
+
+      attachTabLabel(tab.object, section.label, localMatrix);
+
+      console.log(
+        "Label placement:",
+        `${drawerNumber}:${sectionId}`,
+        JSON.stringify(localMatrix.toArray()),
+      );
+    }
+
+    canvas.addEventListener("pointerup", onCalibrationClick, { once: true });
+
+    console.log("Click the center of the tab:", tab.object.name);
+  }
+
+  return {
+    calibrate,
+  };
+}

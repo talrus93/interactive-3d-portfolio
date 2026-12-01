@@ -15,7 +15,9 @@ import { createContentController } from "./content/contentController.js";
 import { createTabRegistry } from "./cabinet/tabRegistry.js";
 import { createFolderContent } from "./ui/folderContent.js";
 
-import { createTabLabel } from "./cabinet/tabLabels.js";
+import { createTabCalibration } from "./cabinet/tabCalibration.js";
+
+import { initializeTabLabels } from "./cabinet/tabLabels.js";
 
 const loader = new GLTFLoader();
 const app = document.querySelector("#app");
@@ -71,7 +73,22 @@ loader.load(
     const contentController = createContentController(cabinetController);
     const tabRegistry = createTabRegistry(cabinet);
 
+    initializeTabLabels(tabRegistry);
+
     const firstTab = tabRegistry.getAllTabs()[0];
+
+    if (firstTab) {
+      firstTab.object.geometry.computeBoundingBox();
+
+      console.log("Tab local bounds:", firstTab.object.geometry.boundingBox);
+
+      console.log(
+        "Tab world scale:",
+        firstTab.object.getWorldScale(new THREE.Vector3()),
+      );
+
+      console.log("Tab local rotation:", firstTab.object.rotation);
+    }
     firstTab.object.geometry.computeBoundingBox();
     console.log("Tab local bounds:", firstTab.object.geometry.boundingBox);
 
@@ -103,6 +120,15 @@ loader.load(
     createFolderContent(app, contentController);
 
     frameObject(cabinet, camera, controls);
+
+    const calibration = createTabCalibration(
+      renderer.domElement,
+      camera,
+      cabinet,
+      tabRegistry,
+    );
+
+    window.calibrateTab = calibration.calibrate;
 
     console.log("GLB loaded successfully");
     console.log("Animations:", animations);
