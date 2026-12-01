@@ -17,10 +17,14 @@ export function createCabinetControls(container, controller) {
     controller.closeActiveDrawer();
   }
   closeButton.addEventListener("click", onClose);
+
   function update({ phase, activeDrawer }) {
     const messages = {
       closed: "Select a drawer to explore",
-      opening: `Opening drawer ${activeDrawer}...`,
+      opening:
+        activeDrawer === null
+          ? "Opening drawer..."
+          : `Opening drawer ${activeDrawer}...`,
       open: `Exploring drawer ${activeDrawer}`,
       closing: "Closing folder...",
       switching: "Switching drawers...",
@@ -30,6 +34,7 @@ export function createCabinetControls(container, controller) {
     closeButton.disabled = phase !== "open";
   }
   const unsubscribe = controller.subscribe(update);
+
   function dispose() {
     unsubscribe();
 

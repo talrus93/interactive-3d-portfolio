@@ -4,12 +4,25 @@ const tabDefinitions = {
     projects: "FLD_02",
     skills: "FLD_03",
   },
+  2: {
+    experience: "REPLACE_WITH_ACTUAL_NAME",
+    projects: "REPLACE_WITH_ACTUAL_NAME",
+    skills: "REPLACE_WITH_ACTUAL_NAME",
+  },
+  3: {
+    experience: "REPLACE_WITH_ACTUAL_NAME",
+    projects: "REPLACE_WITH_ACTUAL_NAME",
+    skills: "REPLACE_WITH_ACTUAL_NAME",
+  },
+  4: {
+    experience: "REPLACE_WITH_ACTUAL_NAME",
+    projects: "REPLACE_WITH_ACTUAL_NAME",
+    skills: "REPLACE_WITH_ACTUAL_NAME",
+  },
 };
+
 export function createTabRegistry(cabinet) {
   const tabs = new Map();
-  const registry = new Map();
-
-  registry.get(someMesh);
 
   for (const [drawerId, definitions] of Object.entries(tabDefinitions)) {
     const drawerNumber = Number(drawerId);

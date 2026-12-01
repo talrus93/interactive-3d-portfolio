@@ -43,6 +43,24 @@ loader.load(
     });
     console.table(objectList);
 
+    window.inspectFolder = (drawerNumber) => {
+      const id = String(drawerNumber).padStart(2, "0");
+      const folder = cabinet.getObjectByName(`FLD_Set_${id}_Root`);
+      if (!folder) {
+        console.warn("Folder not found:", drawerNumber);
+        return;
+      }
+      const objects = [];
+      folder.traverse((object) => {
+        objects.push({
+          name: object.name,
+          type: object.type,
+          parent: object.parent?.name,
+        });
+      });
+      console.table(objects);
+    };
+
     animationPlayer = createAnimationPlayer(cabinet, animations);
 
     const sequences = createFolderSequences(animationPlayer.playAnimation);
