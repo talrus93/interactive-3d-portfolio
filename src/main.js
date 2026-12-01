@@ -47,6 +47,7 @@ scene.add(keyLight);
 let cabinet = null;
 let animations = [];
 let mixer = null;
+let animationInProgress = false;
 const timer = new THREE.Timer();
 
 timer.connect(document);
@@ -58,6 +59,15 @@ loader.load(
     animations = gltf.animations;
     scene.add(cabinet);
     mixer = new THREE.AnimationMixer(cabinet);
+
+    mixer.addEventListener("finished", (event) => {
+      console.log(
+        "Animation finished:",
+        event.action.getClip().name,
+        "Direction:",
+        event.direction,
+      );
+    });
     cabinet.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(cabinet);
     const center = box.getCenter(new THREE.Vector3());
@@ -90,27 +100,73 @@ loader.load(
   },
 );
 
-function playAnimation(name) {
+function playAnimation(name, direction = 1) {
+  if (direction !== 1 && direction !== -1) {
+    console.warn("Invalid animation direction:", direction);
+    return;
+  }
+
   if (!mixer) {
     console.warn("Cabinet is not loaded yet");
-    return;
+    return false;
   }
   const clip = animations.find((clip) => clip.name === name);
   if (!clip) {
     console.warn("Animation not found:", name);
-    return;
+    return false;
+  }
+
+  if (animationInProgress) {
+    console.warn("Another animation is already playing");
+    return false;
   }
 
   const action = mixer.clipAction(clip);
   action.reset();
-  action.setEffectiveTimeScale(1);
+  action.time = direction === 1 ? 0 : clip.duration;
+  action.setEffectiveTimeScale(direction);
   action.setEffectiveWeight(1);
   action.setLoop(THREE.LoopOnce, 1);
   action.clampWhenFinished = true;
-  action.play();
-  console.log("Playing animation:", clip.name);
+  animationInProgress = true;
+  return new Promise((resolve) => {
+    function onFinished(event) {
+      if (event.action !== action) {
+        return;
+      }
+      mixer.removeEventListener("finished", onFinished);
+      animationInProgress = false;
+      resolve(true);
+    }
+    mixer.addEventListener("finished", onFinished);
+    action.play();
+    console.log("Playing animation:", clip.name);
+  });
 }
 window.playAnimation = playAnimation;
+
+async function openFolderSequence() {
+  if (!(await playAnimation("DRW_01_Open", 1))) {
+    return;
+  }
+  if (!(await playAnimation("FLD_01_Present", 1))) {
+    return;
+  }
+  await playAnimation("FLD_01_Cover", 1);
+}
+
+async function closeFolderSequence() {
+  if (!(await playAnimation("FLD_01_Cover", -1))) {
+    return;
+  }
+  if (!(await playAnimation("FLD_01_Present", -1))) {
+    return;
+  }
+  await playAnimation("DRW_01_Open", -1);
+}
+
+window.openFolderSequence = openFolderSequence;
+window.closeFolderSequence = closeFolderSequence;
 
 function animate() {
   requestAnimationFrame(animate);
