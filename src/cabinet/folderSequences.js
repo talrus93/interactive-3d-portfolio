@@ -1,22 +1,44 @@
 export function createFolderSequences(playAnimation) {
-  async function openFolderSequence() {
-    if (!(await playAnimation("DRW_01_Open", 1))) {
-      return;
+  function getDrawerId(drawerNumber) {
+    if (
+      !Number.isInteger(drawerNumber) ||
+      drawerNumber < 1 ||
+      drawerNumber > 4
+    ) {
+      return null;
     }
-    if (!(await playAnimation("FLD_01_Present", 1))) {
-      return;
-    }
-    await playAnimation("FLD_01_Cover", 1);
+    return String(drawerNumber).padStart(2, "0");
   }
 
-  async function closeFolderSequence() {
-    if (!(await playAnimation("FLD_01_Cover", -1))) {
+  async function openFolderSequence(drawerNumber = 1) {
+    const id = getDrawerId(drawerNumber);
+    if (!id) {
+      return false;
+    }
+
+    if (!(await playAnimation(`DRW_${id}_Open`, 1))) {
+      return false;
+    }
+
+    if (!(await playAnimation(`FLD_${id}_Present`, 1))) {
+      return false;
+    }
+    return await playAnimation(`FLD_${id}_Cover`, 1);
+  }
+
+  async function closeFolderSequence(drawerNumber = 1) {
+    const id = getDrawerId(drawerNumber);
+    if (!id) {
+      return false;
+    }
+
+    if (!(await playAnimation(`FLD_${id}_Cover`, -1))) {
       return;
     }
-    if (!(await playAnimation("FLD_01_Present", -1))) {
+    if (!(await playAnimation(`FLD_${id}_Present`, -1))) {
       return;
     }
-    await playAnimation("DRW_01_Open", -1);
+    return await playAnimation(`DRW_${id}_Open`, -1);
   }
 
   return {

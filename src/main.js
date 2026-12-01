@@ -7,6 +7,8 @@ import { addDevelopmentLights } from "./environment/lighting.js";
 import { createAnimationPlayer } from "./cabinet/animationPlayer.js";
 import { createFolderSequences } from "./cabinet/folderSequences.js";
 
+import { createCabinetController } from "./cabinet/cabinetController.js";
+
 const loader = new GLTFLoader();
 const app = document.querySelector("#app");
 
@@ -14,6 +16,7 @@ const { scene, camera, renderer, controls } = createViewer(app);
 addDevelopmentLights(scene);
 
 let animationPlayer = null;
+let cabinetController = null;
 const timer = new THREE.Timer();
 
 timer.connect(document);
@@ -25,6 +28,9 @@ loader.load(
     const animations = gltf.animations;
     scene.add(cabinet);
     animationPlayer = createAnimationPlayer(cabinet, animations);
+
+    const sequences = createFolderSequences(animationPlayer.playAnimation);
+    cabinetController = createCabinetController(sequences);
 
     frameObject(cabinet, camera, controls);
 
@@ -45,22 +51,6 @@ loader.load(
   },
 );
 
-async function playAnimation(name, direction = 1) {
-  if (!animationPlayer) {
-    console.warn("Cabinet is not loaded yet");
-    return false;
-  }
-
-  return animationPlayer.playAnimation(name, direction);
-}
-window.playAnimation = playAnimation;
-
-const { openFolderSequence, closeFolderSequence } =
-  createFolderSequences(playAnimation);
-
-window.openFolderSequence = openFolderSequence;
-window.closeFolderSequence = closeFolderSequence;
-
 function animate() {
   requestAnimationFrame(animate);
   timer.update();
@@ -71,5 +61,28 @@ function animate() {
   controls.update();
   renderer.render(scene, camera);
 }
+window.selectDrawer = async (drawerNumber) => {
+  if (!cabinetController) {
+    console.warn("Cabinet is not ready");
+    return false;
+  }
+  return cabinetController.selectDrawer(drawerNumber);
+};
+window.closeDrawer = async () => {
+  if (!cabinetController) {
+    return false;
+  }
 
+  return cabinetController.closeActiveDrawer();
+};
+window.getCabinetState = () => {
+  if (!cabinetController) {
+    return {
+      phase: "loading",
+      activeDrawer: null,
+    };
+  }
+
+  return cabinetController.getState();
+};
 animate();
