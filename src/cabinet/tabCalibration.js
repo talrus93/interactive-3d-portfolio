@@ -6,10 +6,25 @@ import { attachTabLabel } from "./tabLabels.js";
 
 import { sections } from "../content/portfolioData.js";
 
+import { tabPlacements } from "./tabPlacements.js";
+
 export function createTabCalibration(canvas, camera, cabinet, tabRegistry) {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
+  const calibratedPlacements = {
+    ...tabPlacements,
+  };
+  let activeCalibrationListener = null;
+  function cancelCalibration() {
+    if (activeCalibrationListener) {
+      canvas.removeEventListener("pointerup", activeCalibrationListener);
+
+      activeCalibrationListener = null;
+    }
+  }
+
   function calibrate(drawerNumber, sectionId) {
+    cancelCalibration();
     const tab = tabRegistry
       .getAllTabs()
       .find(
@@ -71,6 +86,8 @@ export function createTabCalibration(canvas, camera, cabinet, tabRegistry) {
       }
 
       attachTabLabel(tab.object, section.label, localMatrix);
+      const key = `${drawerNumber}:${sectionId}`;
+      calibratedPlacements[key] = localMatrix.toArray();
 
       console.log(
         "Label placement:",
@@ -78,16 +95,22 @@ export function createTabCalibration(canvas, camera, cabinet, tabRegistry) {
         JSON.stringify(localMatrix.toArray()),
       );
 
-      canvas.removeEventListener("pointerup", onCalibrationClick);
-      console.log("Calibration completed successfully");
+      cancelCalibration();
     }
 
     canvas.addEventListener("pointerup", onCalibrationClick);
+    activeCalibrationListener = onCalibrationClick;
 
     console.log("Click the center of the tab:", tab.object.name);
   }
 
+  function exportPlacements() {
+    return JSON.stringify(calibratedPlacements, null, 2);
+  }
+
   return {
     calibrate,
+    exportPlacements,
+    cancelCalibration,
   };
 }

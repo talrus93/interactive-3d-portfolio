@@ -98,6 +98,39 @@ loader.load(
       })),
     );
 
+    window.inspectTabGeometry = () => {
+      const results = [];
+      for (const tab of tabRegistry.getAllTabs()) {
+        const object = tab.object;
+        object.geometry.computeBoundingBox();
+        const size = object.geometry.boundingBox.getSize(new THREE.Vector3());
+        const center = object.geometry.boundingBox.getCenter(
+          new THREE.Vector3(),
+        );
+        const scale = object.getWorldScale(new THREE.Vector3());
+        results.push({
+          drawer: tab.drawerNumber,
+          section: tab.sectionId,
+          name: object.name,
+          geometry: object.geometry.uuid,
+
+          sizeX: size.x.toFixed(5),
+          sizeY: size.y.toFixed(5),
+          sizeZ: size.z.toFixed(5),
+
+          centerX: center.x.toFixed(5),
+          centerY: center.y.toFixed(5),
+          centerZ: center.z.toFixed(5),
+
+          scaleX: scale.x.toFixed(5),
+          scaleY: scale.y.toFixed(5),
+          scaleZ: scale.z.toFixed(5),
+        });
+      }
+
+      console.table(results);
+    };
+
     createCabinetInteractions(
       renderer.domElement,
       camera,
@@ -120,6 +153,8 @@ loader.load(
     );
 
     window.calibrateTab = calibration.calibrate;
+    window.exportTabPlacements = calibration.exportPlacements;
+    window.cancelTabCalibration = calibration.cancelCalibration;
 
     console.log("GLB loaded successfully");
     console.log("Animations:", animations);
