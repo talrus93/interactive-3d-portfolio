@@ -21,6 +21,10 @@ import { initializeTabLabels } from "./cabinet/tabLabels.js";
 
 import { getTabSurface } from "./cabinet/tabGeometry.js";
 
+import { createPaperRegistry } from "./cabinet/paperRegistry.js";
+
+import { createPaperContent } from "./cabinet/paperContent.js";
+
 const loader = new GLTFLoader();
 const app = document.querySelector("#app");
 
@@ -74,6 +78,22 @@ loader.load(
 
     const contentController = createContentController(cabinetController);
     const tabRegistry = createTabRegistry(cabinet);
+
+    const paperRegistry = createPaperRegistry(cabinet);
+    console.table(
+      paperRegistry.getAllPapers().map(({ drawerNumber, object }) => {
+        object.geometry.computeBoundingBox();
+
+        const size = object.geometry.boundingBox.getSize(new THREE.Vector3());
+        return {
+          drawer: drawerNumber,
+          name: object.name,
+          widthX: size.x,
+          heightY: size.y,
+          thicknessZ: size.z,
+        };
+      }),
+    );
 
     const tabLabels = initializeTabLabels(tabRegistry);
 
@@ -159,6 +179,8 @@ loader.load(
 
     createCabinetControls(app, cabinetController);
     createFolderContent(app, contentController);
+
+    createPaperContent(paperRegistry, contentController);
 
     frameObject(cabinet, camera, controls);
 

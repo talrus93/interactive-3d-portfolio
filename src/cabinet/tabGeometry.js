@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-const TAB_HEIGHT = 0.02448;
+const TAB_HEIGHT = 0.04;
 const SURFACE_OFFSET = 0.0005;
 const EPSILON = 0.00001;
 
