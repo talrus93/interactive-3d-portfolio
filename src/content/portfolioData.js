@@ -17,7 +17,10 @@ export const portfolioData = {
   1: {
     experience: {
       title: "Professional experience",
-      description: "Experience information will appear here.",
+      description: (
+        "This is a sample professional experience description " +
+        "used to test physical document scrolling. "
+      ).repeat(100),
     },
     projects: {
       title: "Selected projects",

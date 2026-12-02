@@ -25,6 +25,8 @@ import { createPaperRegistry } from "./cabinet/paperRegistry.js";
 
 import { createPaperContent } from "./cabinet/paperContent.js";
 
+import { createPaperInteractions } from "./cabinet/paperInteractions.js";
+
 const loader = new GLTFLoader();
 const app = document.querySelector("#app");
 
@@ -180,7 +182,17 @@ loader.load(
     createCabinetControls(app, cabinetController);
     createFolderContent(app, contentController);
 
-    createPaperContent(paperRegistry, contentController);
+    const paperContent = createPaperContent(paperRegistry, contentController);
+
+    createPaperInteractions(
+      renderer.domElement,
+      camera,
+      cabinet,
+      paperRegistry,
+      paperContent,
+      contentController,
+    );
+    window.scrollPaper = paperContent.scrollActivePaper;
 
     frameObject(cabinet, camera, controls);
 

@@ -81,13 +81,44 @@ export function createPaperContent(paperRegistry, contentController) {
     if (displayedKey === key) {
       return;
     }
-    const texture = createDocumentTexture(content, entry.aspect);
+
+    entry.document = createDocumentTexture(content, entry.aspect);
+
     const previousTexture = entry.overlay.material.map;
-    entry.overlay.material.map = texture;
+
+    entry.overlay.material.map = entry.document.texture;
 
     entry.overlay.material.needsUpdate = true;
     previousTexture?.dispose();
     displayedKey = key;
+  }
+
+  function scrollActivePaper(amount) {
+    const { visible, activeDrawer } = contentController.getState();
+
+    if (!visible) {
+      return false;
+    }
+
+    const entry = overlays.get(activeDrawer);
+
+    if (!entry?.document) {
+      return false;
+    }
+
+    return entry.document.scrollBy(amount);
+  }
+
+  function canScrollActivePaper() {
+    const { visible, activeDrawer } = contentController.getState();
+
+    if (!visible) {
+      return false;
+    }
+
+    const entry = overlays.get(activeDrawer);
+
+    return (entry?.document?.maxScroll ?? 0) > 0;
   }
 
   const unsubscribe = contentController.subscribe(update);
@@ -108,6 +139,8 @@ export function createPaperContent(paperRegistry, contentController) {
   console.log("Paper overlays created:", overlays.size);
 
   return {
+    scrollActivePaper,
+    canScrollActivePaper,
     dispose,
   };
 }

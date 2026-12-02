@@ -4,30 +4,12 @@ export function createFolderContent(container, contentController) {
   panel.className = "folder-content";
   const title = document.createElement("h2");
   const description = document.createElement("p");
-  const readButton = document.createElement("button");
-
-  readButton.type = "button";
-  readButton.textContent = "Expand document";
-  panel.append(title, description, readButton);
-
+  panel.append(title, description);
   container.appendChild(panel);
-
-  function toggleReadingMode() {
-    const expanded = panel.classList.toggle("expanded");
-
-    readButton.textContent = expanded ? "Minimize document" : "Expand document";
-  }
-
-  readButton.addEventListener("click", toggleReadingMode);
 
   function update({ visible, content }) {
     panel.hidden = !visible;
-
-    if (!visible) {
-      panel.classList.remove("expanded");
-
-      readButton.textContent = "Expand document";
-    }
+    panel.scrollTop = 0;
 
     title.textContent = content?.title ?? "Content coming soon";
     description.textContent =
@@ -36,8 +18,6 @@ export function createFolderContent(container, contentController) {
   const unsubscribe = contentController.subscribe(update);
   function dispose() {
     unsubscribe();
-
-    readButton.removeEventListener("click", toggleReadingMode);
 
     panel.remove();
   }
