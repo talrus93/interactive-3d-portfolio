@@ -68,6 +68,9 @@ canvas {
   width: min(280px, calc(100% - 80px));
   padding: 20px;
 
+  max-height: 65vh;
+    overflow-y: auto;
+
   background: #f7f3e8;
   color: #292521;
 
@@ -89,4 +92,22 @@ canvas {
 
 .folder-content[hidden] {
   display: none;
+}
+
+.folder-content.expanded {
+  width: min(650px, calc(100% - 80px));
+  max-height: 80vh;
+}
+
+.folder-content button {
+  margin-top: 20px;
+  padding: 8px 14px;
+
+  border: none;
+  border-radius: 6px;
+
+  background: #d98742;
+  color: #171717;
+
+  cursor: pointer;
 }
