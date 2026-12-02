@@ -6,6 +6,8 @@ import { sections } from "../content/portfolioData.js";
 
 import { tabPlacements } from "./tabPlacements.js";
 
+import { getTabSurface } from "./tabGeometry.js";
+
 export function createTabLabel(text) {
   const texture = createTextTexture(text);
   const material = new THREE.MeshBasicMaterial({
@@ -35,17 +37,41 @@ export function attachTabLabel(tabObject, text, localMatrix) {
   return label;
 }
 
+function getAutomaticPlacement(tabObject) {
+  const surface = getTabSurface(tabObject);
+
+  if (!surface) {
+    return null;
+  }
+
+  return new THREE.Matrix4().makeTranslation(
+    surface.center.x,
+    surface.center.y,
+    surface.center.z,
+  );
+}
+
 export function initializeTabLabels(tabRegistry) {
   let count = 0;
+  const labels = [];
+
   for (const tab of tabRegistry.getAllTabs()) {
-    const key = `${tab.drawerNumber}:${tab.sectionId}`;
-    const placement = tabPlacements[key];
-    if (
-      !Array.isArray(placement) ||
-      placement.length !== 16 ||
-      !placement.every(Number.isFinite)
-    ) {
-      continue;
+    let localMatrix = getAutomaticPlacement(tab.object);
+
+    if (!localMatrix) {
+      const key = `${tab.drawerNumber}:${tab.sectionId}`;
+      const placement = tabPlacements[key];
+
+      if (
+        !Array.isArray(placement) ||
+        placement.length !== 16 ||
+        !placement.every(Number.isFinite)
+      ) {
+        console.warn("No label placement:", tab.object.name);
+        continue;
+      }
+
+      localMatrix = new THREE.Matrix4().fromArray(placement);
     }
 
     const section = sections.find((entry) => entry.id === tab.sectionId);
@@ -54,11 +80,39 @@ export function initializeTabLabels(tabRegistry) {
       continue;
     }
 
-    const localMatrix = new THREE.Matrix4().fromArray(placement);
-
-    attachTabLabel(tab.object, section.label, localMatrix);
+    const label = attachTabLabel(tab.object, section.label, localMatrix);
+    labels.push({
+      label,
+      drawerNumber: tab.drawerNumber,
+      sectionId: tab.sectionId,
+    });
 
     count++;
   }
   console.log("Initialized tab labels:", count);
+  function update({ visible, activeDrawer, activeSection }) {
+    for (const entry of labels) {
+      const active =
+        visible &&
+        entry.drawerNumber === activeDrawer &&
+        entry.sectionId === activeSection;
+      if (entry.active === active) {
+        continue;
+      }
+
+      entry.active = active;
+      const section = sections.find((item) => item.id === entry.sectionId);
+      const previousTexture = entry.label.material.map;
+
+      entry.label.material.map = createTextTexture(
+        section.label,
+        active ? "#a0441e" : "#302820",
+      );
+
+      previousTexture.dispose();
+    }
+  }
+  return {
+    update,
+  };
 }

@@ -19,6 +19,8 @@ import { createTabCalibration } from "./cabinet/tabCalibration.js";
 
 import { initializeTabLabels } from "./cabinet/tabLabels.js";
 
+import { getTabSurface } from "./cabinet/tabGeometry.js";
+
 const loader = new GLTFLoader();
 const app = document.querySelector("#app");
 
@@ -73,7 +75,22 @@ loader.load(
     const contentController = createContentController(cabinetController);
     const tabRegistry = createTabRegistry(cabinet);
 
-    initializeTabLabels(tabRegistry);
+    const tabLabels = initializeTabLabels(tabRegistry);
+
+    contentController.subscribe(tabLabels.update);
+
+    const surfaceResults = tabRegistry.getAllTabs().map((tab) => {
+      const surface = getTabSurface(tab.object);
+      return {
+        drawer: tab.drawerNumber,
+        section: tab.sectionId,
+        width: surface?.width,
+        x: surface?.center.x,
+        y: surface?.center.y,
+        z: surface?.center.z,
+      };
+    });
+    console.table(surfaceResults);
 
     const firstTab = tabRegistry.getAllTabs()[0];
 

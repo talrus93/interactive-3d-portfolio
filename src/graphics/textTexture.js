@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-export function createTextTexture(text) {
+export function createTextTexture(text, color = "#302820") {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 128;
@@ -8,7 +8,7 @@ export function createTextTexture(text) {
   if (!context) {
     throw new Error("Could not create text canvas");
   }
-  context.fillStyle = "#302820";
+  context.fillStyle = color;
   context.font = "600 56px Arial";
   context.textAlign = "center";
   context.textBaseline = "middle";
