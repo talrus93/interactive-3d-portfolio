@@ -1,27 +1,8 @@
 import * as THREE from "three";
 
-function wrapText(context, text, maxWidth) {
-  const words = text.split(/\s+/);
-  const lines = [];
+import { getDocumentBlocks } from "../content/documentBlocks.js";
 
-  let line = "";
-
-  for (const word of words) {
-    const candidate = line ? `${line} ${word}` : word;
-
-    if (line && context.measureText(candidate).width > maxWidth) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = candidate;
-    }
-  }
-  if (line) {
-    lines.push(line);
-  }
-
-  return lines;
-}
+import { layoutDocument } from "./documentLayout.js";
 
 export function createDocumentTexture(content, aspect) {
   const canvas = document.createElement("canvas");
@@ -41,31 +22,11 @@ export function createDocumentTexture(content, aspect) {
 
   const title = content?.title ?? "Content coming soon";
 
-  const description =
-    content?.description ?? "This section has not been configured yet.";
+  const blocks = getDocumentBlocks(content);
 
-  context.font = "400 38px Arial";
+  const layout = layoutDocument(context, blocks, maxWidth, margin + 150);
 
-  const paragraphs = Array.isArray(content?.paragraphs)
-    ? content.paragraphs
-    : [description];
-
-  const lines = [];
-
-  paragraphs.forEach((paragraph, index) => {
-    lines.push(...wrapText(context, paragraph, maxWidth));
-
-    if (index < paragraphs.length - 1) {
-      lines.push("");
-    }
-  });
-
-  lines.push("");
-
-  const lineHeight = 56;
-  const bodyStart = margin + 150;
-
-  const documentHeight = bodyStart + lines.length * lineHeight + margin;
+  const documentHeight = layout.endY + margin;
 
   const maxScroll = Math.max(0, documentHeight - canvas.height);
 
@@ -92,17 +53,20 @@ export function createDocumentTexture(content, aspect) {
 
     context.fillRect(margin, margin + 100, maxWidth, 3);
 
-    context.fillStyle = "#51483d";
-    context.font = "400 38px Arial";
-
-    for (let i = 0; i < lines.length; i++) {
-      const y = bodyStart + i * lineHeight;
-
-      if (y + lineHeight < scrollY || y > scrollY + canvas.height) {
+    for (const line of layout.lines) {
+      if (
+        line.y + line.lineHeight < scrollY ||
+        line.y > scrollY + canvas.height
+      ) {
         continue;
       }
-
-      context.fillText(lines[i], margin, y, maxWidth);
+      context.font = line.font;
+      context.fillStyle = line.color;
+      context.fillText(line.text, margin, line.y, maxWidth);
+      if (line.underline) {
+        const width = Math.min(context.measureText(line.text).width, maxWidth);
+        context.fillRect(margin, line.y + line.fontSize * 1.05, width, 2);
+      }
     }
 
     context.restore();

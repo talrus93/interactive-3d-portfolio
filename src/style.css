@@ -86,9 +86,19 @@ canvas {
 }
 
 .folder-content p {
-  margin: 0;
+  margin: 0 0 14px;
   line-height: 1.6;
   white-space: pre-line;
+}
+
+.document-body h3 {
+  font-size: 18px;
+  margin: 22px 0 10px;
+}
+
+.document-body h4 {
+  font-size: 16px;
+  margin: 18px 0 8px;
 }
 
 .folder-content[hidden] {

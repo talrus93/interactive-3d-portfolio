@@ -20,12 +20,42 @@ export const portfolioData = {
 
       description: "Experience information will appear here.",
 
-      paragraphs: [
-        "This section presents my professional background.",
-
-        "My experience includes software development, automation and application integration.",
-
-        "I am interested in developing scalable and maintainable software systems.",
+      blocks: [
+        {
+          type: "heading",
+          text: "Professional background",
+        },
+        {
+          type: "paragraph",
+          text: "This section presents my professional background.",
+        },
+        {
+          type: "subheading",
+          text: "Software development",
+        },
+        {
+          type: "paragraph",
+          text: "My experience includes software development, automation and application integration.",
+        },
+        {
+          type: "subheading",
+          text: "Development principles",
+        },
+        {
+          type: "paragraph",
+          text: "Scalable and maintainable software systems.",
+          bold: true,
+        },
+        {
+          type: "paragraph",
+          text: "Continuous learning and professional development.",
+          italic: true,
+        },
+        {
+          type: "paragraph",
+          text: "Selected technical achievements",
+          underline: true,
+        },
       ],
     },
     projects: {
