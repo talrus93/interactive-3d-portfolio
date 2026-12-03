@@ -12,8 +12,9 @@ export function createFolderContent(container, contentController) {
     panel.scrollTop = 0;
 
     title.textContent = content?.title ?? "Content coming soon";
-    description.textContent =
-      content?.description ?? "This section has not been configured yet.";
+    description.textContent = Array.isArray(content?.paragraphs)
+      ? content.paragraphs.join("\n\n")
+      : (content?.description ?? "This section has not been configured yet.");
   }
   const unsubscribe = contentController.subscribe(update);
   function dispose() {

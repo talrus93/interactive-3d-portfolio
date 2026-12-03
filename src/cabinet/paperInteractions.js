@@ -62,13 +62,16 @@ export function createPaperInteractions(
     paperContent.scrollActivePaper(amount * 1.5);
   }
 
-  paperContent.scrollActivePaper(amount * 1.5);
-}
+  canvas.addEventListener("wheel", onWheel, {
+    capture: true,
+    passive: false,
+  });
 
-function dispose() {
-  canvas.removeEventListener("wheel", onWheel, true);
-}
+  function dispose() {
+    canvas.removeEventListener("wheel", onWheel, true);
+  }
 
-return {
-  dispose,
-};
+  return {
+    dispose,
+  };
+}

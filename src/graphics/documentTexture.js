@@ -46,7 +46,21 @@ export function createDocumentTexture(content, aspect) {
 
   context.font = "400 38px Arial";
 
-  const lines = wrapText(context, description, maxWidth);
+  const paragraphs = Array.isArray(content?.paragraphs)
+    ? content.paragraphs
+    : [description];
+
+  const lines = [];
+
+  paragraphs.forEach((paragraph, index) => {
+    lines.push(...wrapText(context, paragraph, maxWidth));
+
+    if (index < paragraphs.length - 1) {
+      lines.push("");
+    }
+  });
+
+  lines.push("");
 
   const lineHeight = 56;
   const bodyStart = margin + 150;
