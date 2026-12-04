@@ -63,7 +63,7 @@ export function createPaperContent(paperRegistry, contentController) {
     overlays.set(entry.drawerNumber, result);
   }
   let displayedKey = null;
-  function update({ visible, activeDrawer, activeSection, content }) {
+  function update({ visible, activeDrawer, activeSection, content, revision }) {
     for (const [drawer, entry] of overlays) {
       entry.overlay.visible = visible && drawer === activeDrawer;
     }
@@ -77,7 +77,7 @@ export function createPaperContent(paperRegistry, contentController) {
       return;
     }
 
-    const key = `${activeDrawer}:${activeSection}`;
+    const key = `${activeDrawer}:${activeSection}:${revision}`;
     if (displayedKey === key) {
       return;
     }

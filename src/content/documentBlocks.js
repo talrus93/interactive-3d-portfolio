@@ -38,3 +38,25 @@ export function getDocumentBlocks(content) {
     },
   ];
 }
+
+export function documentToText(content) {
+  return getDocumentBlocks(content)
+    .map((block) => block.text)
+    .join("\n\n");
+}
+
+export function textToDocumentBlocks(text) {
+  const paragraphs = text
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+
+  return paragraphs.map((text) => ({
+    type: "paragraph",
+    text,
+    bold: false,
+    italic: false,
+    underline: false,
+  }));
+}

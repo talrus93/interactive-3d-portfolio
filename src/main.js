@@ -78,7 +78,10 @@ loader.load(
     const sequences = createFolderSequences(animationPlayer.playAnimation);
     cabinetController = createCabinetController(sequences);
 
-    const contentController = createContentController(cabinetController);
+    const contentController = createContentController(
+      cabinetController,
+      window.localStorage,
+    );
     const tabRegistry = createTabRegistry(cabinet);
 
     const paperRegistry = createPaperRegistry(cabinet);

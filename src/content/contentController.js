@@ -1,9 +1,40 @@
 import { sections, getSectionContent } from "./portfolioData.js";
-export function createContentController(cabinetController) {
+import { textToDocumentBlocks } from "./documentBlocks.js";
+
+export function createContentController(cabinetController, storage = null) {
   let activeSection = null;
   let previousDrawer = null;
   const listeners = new Set();
 
+  const editedDocuments = new Map();
+
+  let revision = 0;
+
+  function getDocument(drawerNumber, sectionId) {
+    const key = `${drawerNumber}:${sectionId}`;
+    if (editedDocuments.has(key)) {
+      return editedDocuments.get(key);
+    }
+    try {
+      const saved = storage?.getItem(`portfolio-document:${key}`);
+      if (saved) {
+        const document = JSON.parse(saved);
+
+        if (
+          typeof document?.title === "string" &&
+          Array.isArray(document.blocks)
+        ) {
+          editedDocuments.set(key, document);
+
+          return document;
+        }
+      }
+    } catch (error) {
+      console.warn("Could not load document:", error);
+    }
+
+    return getSectionContent(drawerNumber, sectionId);
+  }
   function getState() {
     const { phase, activeDrawer } = cabinetController.getState();
     const visible = phase === "open";
@@ -12,9 +43,10 @@ export function createContentController(cabinetController) {
       visible,
       activeDrawer,
       activeSection,
+      revision,
       content:
         visible && activeSection
-          ? getSectionContent(activeDrawer, activeSection)
+          ? getDocument(activeDrawer, activeSection)
           : null,
     };
   }
@@ -56,6 +88,42 @@ export function createContentController(cabinetController) {
     return true;
   }
 
+  function saveActiveDocument(text, title) {
+    const state = getState();
+
+    if (
+      !state.visible ||
+      !state.activeSection ||
+      typeof text !== "string" ||
+      typeof title !== "string"
+    ) {
+      return false;
+    }
+
+    const key = `${state.activeDrawer}:${state.activeSection}`;
+
+    const document = {
+      title: title.trim() || "Untitled document",
+      blocks: textToDocumentBlocks(text),
+    };
+
+    try {
+      storage?.setItem(`portfolio-document:${key}`, JSON.stringify(document));
+    } catch (error) {
+      console.error("Could not save document:", error);
+
+      return false;
+    }
+
+    editedDocuments.set(key, document);
+
+    revision++;
+
+    notify();
+
+    return true;
+  }
+
   const unsubscribeCabinet = cabinetController.subscribe(
     ({ phase, activeDrawer }) => {
       if (phase === "open") {
@@ -80,6 +148,7 @@ export function createContentController(cabinetController) {
     getState,
     subscribe,
     selectSection,
+    saveActiveDocument,
     dispose,
   };
 }

@@ -105,3 +105,31 @@ canvas {
   display: none;
 }
 
+.document-editor {
+  width: 100%;
+  min-height: 250px;
+  box-sizing: border-box;
+
+  padding: 10px;
+  resize: vertical;
+
+  font: inherit;
+  line-height: 1.6;
+}
+
+.folder-content input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+
+.folder-content button {
+  padding: 8px 12px;
+  margin: 0 8px 12px 0;
+  cursor: pointer;
+}
+
+.folder-content [hidden] {
+  display: none;
+}
