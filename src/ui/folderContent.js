@@ -160,6 +160,22 @@ export function createFolderContent(container, contentController) {
     update(contentController.getState());
   });
 
+  resetButton.addEventListener("click", () => {
+    const confirmed = window.confirm(
+      "Restore the original document? Saved edits to this document will be lost.",
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    const restored = contentController.resetActiveDocument();
+
+    status.textContent = restored
+      ? "Original document restored."
+      : "Could not restore document.";
+  });
+
   function onKeyDown(event) {
     if (
       editing &&

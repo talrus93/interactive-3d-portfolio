@@ -146,9 +146,10 @@ export function createContentController(cabinetController, storage = null) {
     if (!state.visible || !state.activeSection) {
       return false;
     }
-    const key = `$DIL2:$DIL3`;
+    const key = `${state.activeDrawer}:${state.activeSection}`;
+
     try {
-      storage?.removeItem(`portfolio-document:$DIL4`);
+      storage?.removeItem(`portfolio-document:${key}`);
     } catch (error) {
       console.error("Could not reset document:", error);
 
