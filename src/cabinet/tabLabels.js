@@ -2,8 +2,6 @@ import * as THREE from "three";
 
 import { createTextTexture } from "../graphics/textTexture.js";
 
-import { sections } from "../content/portfolioData.js";
-
 import { tabPlacements } from "./tabPlacements.js";
 
 import { getTabSurface } from "./tabGeometry.js";
@@ -51,7 +49,7 @@ function getAutomaticPlacement(tabObject) {
   );
 }
 
-export function initializeTabLabels(tabRegistry) {
+export function initializeTabLabels(tabRegistry, contentController) {
   let count = 0;
   const labels = [];
 
@@ -74,15 +72,18 @@ export function initializeTabLabels(tabRegistry) {
       localMatrix = new THREE.Matrix4().fromArray(placement);
     }
 
-    const section = sections.find((entry) => entry.id === tab.sectionId);
+    const text = contentController.getTabName(tab.drawerNumber, tab.sectionId);
 
-    if (!section) {
+    if (!text) {
       continue;
     }
 
-    const label = attachTabLabel(tab.object, section.label, localMatrix);
+    const label = attachTabLabel(tab.object, text, localMatrix);
+
     labels.push({
       label,
+      text,
+      active: false,
       drawerNumber: tab.drawerNumber,
       sectionId: tab.sectionId,
     });
@@ -90,22 +91,27 @@ export function initializeTabLabels(tabRegistry) {
     count++;
   }
   console.log("Initialized tab labels:", count);
+
   function update({ visible, activeDrawer, activeSection }) {
     for (const entry of labels) {
       const active =
         visible &&
         entry.drawerNumber === activeDrawer &&
         entry.sectionId === activeSection;
-      if (entry.active === active) {
+      const text = contentController.getTabName(
+        entry.drawerNumber,
+        entry.sectionId,
+      );
+
+      if (entry.active === active && entry.text === text) {
         continue;
       }
-
       entry.active = active;
-      const section = sections.find((item) => item.id === entry.sectionId);
+      entry.text = text;
       const previousTexture = entry.label.material.map;
 
       entry.label.material.map = createTextTexture(
-        section.label,
+        text,
         active ? "#a0441e" : "#302820",
       );
 

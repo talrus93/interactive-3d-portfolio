@@ -23,6 +23,11 @@ export function createFolderContent(container, contentController) {
   editButton.type = "button";
   editButton.textContent = "Edit document";
 
+  const renameButton = document.createElement("button");
+
+  renameButton.type = "button";
+  renameButton.textContent = "Rename tab";
+
   const saveButton = document.createElement("button");
 
   saveButton.type = "button";
@@ -48,6 +53,7 @@ export function createFolderContent(container, contentController) {
     title,
     titleInput,
     editButton,
+    renameButton,
     saveButton,
     cancelButton,
     resetButton,
@@ -71,6 +77,8 @@ export function createFolderContent(container, contentController) {
     body.hidden = enabled;
 
     editButton.hidden = enabled || !import.meta.env.DEV;
+
+    renameButton.hidden = enabled || !import.meta.env.DEV;
 
     saveButton.hidden = !enabled;
     cancelButton.hidden = !enabled;
@@ -137,6 +145,25 @@ export function createFolderContent(container, contentController) {
     setEditing(true);
 
     status.textContent = "Save before switching tabs or closing the folder.";
+  });
+
+  renameButton.addEventListener("click", () => {
+    const state = contentController.getState();
+    const currentName = contentController.getTabName(
+      state.activeDrawer,
+      state.activeSection,
+    );
+    const name = window.prompt(
+      "Enter a new tab name (maximum 24 characters):",
+      currentName,
+    );
+    if (name === null) {
+      return;
+    }
+    const renamed = contentController.renameActiveTab(name);
+    status.textContent = renamed
+      ? "Tab renamed."
+      : "Enter a valid name of up to 24 characters.";
   });
 
   saveButton.addEventListener("click", () => {

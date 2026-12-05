@@ -12,7 +12,32 @@ export function createContentController(cabinetController, storage = null) {
 
   const editedDocuments = new Map();
 
+  const renamedTabs = new Map();
+
   let revision = 0;
+
+  function getTabName(drawerNumber, sectionId) {
+    const section = sections.find((item) => item.id === sectionId);
+    if (!section) {
+      return null;
+    }
+    const key = `${drawerNumber}:${sectionId}`;
+    if (renamedTabs.has(key)) {
+      return renamedTabs.get(key);
+    }
+    try {
+      const saved = storage?.getItem(`portfolio-tab:${key}`);
+
+      if (saved?.trim()) {
+        renamedTabs.set(key, saved);
+
+        return saved;
+      }
+    } catch (error) {
+      console.warn("Could not load tab name:", error);
+    }
+    return section.label;
+  }
 
   function getDocument(drawerNumber, sectionId) {
     const key = `${drawerNumber}:${sectionId}`;
@@ -165,6 +190,30 @@ export function createContentController(cabinetController, storage = null) {
     return true;
   }
 
+  function renameActiveTab(name) {
+    const state = getState();
+    if (!state.visible || !state.activeSection || typeof name !== "string") {
+      return false;
+    }
+    const newName = name.trim();
+    if (!newName || newName.length > 24) {
+      return false;
+    }
+    const key = `${state.activeDrawer}:${state.activeSection}`;
+    try {
+      storage?.setItem(`portfolio-tab:${key}`, newName);
+    } catch (error) {
+      console.error("Could not save tab name:", error);
+
+      return false;
+    }
+    renamedTabs.set(key, newName);
+
+    notify();
+
+    return true;
+  }
+
   function exportDocuments() {
     const documents = {};
     for (let drawer = 1; drawer <= 4; drawer++) {
@@ -203,6 +252,8 @@ export function createContentController(cabinetController, storage = null) {
     getState,
     subscribe,
     selectSection,
+    getTabName,
+    renameActiveTab,
     saveActiveDocument,
     resetActiveDocument,
     exportDocuments,

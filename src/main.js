@@ -109,7 +109,7 @@ loader.load(
       }),
     );
 
-    const tabLabels = initializeTabLabels(tabRegistry);
+    const tabLabels = initializeTabLabels(tabRegistry, contentController);
 
     contentController.subscribe(tabLabels.update);
 

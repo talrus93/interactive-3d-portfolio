@@ -116,3 +116,72 @@ test("Export includes all twelve documents", () => {
 
   controller.dispose();
 });
+
+test("Renaming affects only the selected tab", () => {
+  const controller = createContentController(
+    createMockCabinet(),
+    createMockStorage(),
+  );
+
+  const renamed = controller.renameActiveTab("Career");
+
+  assert.equal(renamed, true);
+
+  assert.equal(controller.getTabName(1, "experience"), "Career");
+
+  assert.equal(controller.getTabName(2, "experience"), "Employment");
+
+  assert.equal(controller.getTabName(1, "projects"), "Projects");
+
+  controller.dispose();
+});
+
+test("Renamed tab survives controller recreation", () => {
+  const storage = createMockStorage();
+
+  const first = createContentController(createMockCabinet(), storage);
+
+  first.renameActiveTab("Career");
+
+  first.dispose();
+
+  const second = createContentController(createMockCabinet(), storage);
+
+  assert.equal(second.getTabName(1, "experience"), "Career");
+
+  second.dispose();
+});
+
+test("Renaming a tab preserves its document", () => {
+  const controller = createContentController(
+    createMockCabinet(),
+    createMockStorage(),
+  );
+
+  const original = controller.getState().content;
+
+  const originalRevision = controller.getState().revision;
+
+  controller.renameActiveTab("Education");
+
+  assert.deepEqual(controller.getState().content, original);
+
+  assert.equal(controller.getState().revision, originalRevision);
+
+  controller.dispose();
+});
+
+test("Invalid tab names are rejected", () => {
+  const controller = createContentController(
+    createMockCabinet(),
+    createMockStorage(),
+  );
+
+  assert.equal(controller.renameActiveTab("   "), false);
+
+  assert.equal(controller.renameActiveTab("A".repeat(25)), false);
+
+  assert.equal(controller.getTabName(1, "experience"), "Employment");
+
+  controller.dispose();
+});
