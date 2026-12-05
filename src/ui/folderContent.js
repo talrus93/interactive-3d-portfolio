@@ -33,6 +33,11 @@ export function createFolderContent(container, contentController) {
   cancelButton.type = "button";
   cancelButton.textContent = "Cancel";
 
+  const resetButton = document.createElement("button");
+
+  resetButton.type = "button";
+  resetButton.textContent = "Restore original";
+
   const status = document.createElement("p");
 
   status.setAttribute("role", "status");
@@ -45,6 +50,7 @@ export function createFolderContent(container, contentController) {
     editButton,
     saveButton,
     cancelButton,
+    resetButton,
     body,
     status,
   );
@@ -53,8 +59,10 @@ export function createFolderContent(container, contentController) {
   const editor = createDocumentEditor(panel);
 
   let displayedKey = null;
+  let editing = false;
 
   function setEditing(enabled) {
+    editing = enabled;
     editor.setEditing(enabled);
 
     title.hidden = enabled;
@@ -66,6 +74,7 @@ export function createFolderContent(container, contentController) {
 
     saveButton.hidden = !enabled;
     cancelButton.hidden = !enabled;
+    resetButton.hidden = !enabled || !import.meta.env.DEV;
   }
 
   function update({ visible, activeDrawer, activeSection, revision, content }) {
@@ -142,6 +151,7 @@ export function createFolderContent(container, contentController) {
     }
 
     status.textContent = "Document saved.";
+    setEditing(false);
   });
 
   cancelButton.addEventListener("click", () => {
@@ -150,10 +160,24 @@ export function createFolderContent(container, contentController) {
     update(contentController.getState());
   });
 
+  function onKeyDown(event) {
+    if (
+      editing &&
+      (event.ctrlKey || event.metaKey) &&
+      event.key.toLowerCase() === "s"
+    ) {
+      event.preventDefault();
+
+      saveButton.click();
+    }
+  }
+  window.addEventListener("keydown", onKeyDown);
   setEditing(false);
   const unsubscribe = contentController.subscribe(update);
+
   function dispose() {
     unsubscribe();
+    window.removeEventListener("keydown", onKeyDown);
 
     panel.remove();
   }

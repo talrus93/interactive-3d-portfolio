@@ -1,5 +1,9 @@
 import { sections, getSectionContent } from "./portfolioData.js";
-import { textToDocumentBlocks } from "./documentBlocks.js";
+import {
+  textToDocumentBlocks,
+  documentToText,
+  getDocumentBlocks,
+} from "./documentBlocks.js";
 
 export function createContentController(cabinetController, storage = null) {
   let activeSection = null;
@@ -100,11 +104,23 @@ export function createContentController(cabinetController, storage = null) {
       return false;
     }
 
+    const originalTitle = state.content?.title ?? "Content coming soon";
+
+    const originalText = documentToText(state.content);
+
+    if (title.trim() === originalTitle && text === originalText) {
+      return true;
+    }
+
     const key = `${state.activeDrawer}:${state.activeSection}`;
 
     const document = {
       title: title.trim() || "Untitled document",
-      blocks: textToDocumentBlocks(text),
+
+      blocks:
+        text === originalText
+          ? getDocumentBlocks(state.content)
+          : textToDocumentBlocks(text),
     };
 
     try {
@@ -122,6 +138,44 @@ export function createContentController(cabinetController, storage = null) {
     notify();
 
     return true;
+  }
+
+  function resetActiveDocument() {
+    const state = getState();
+
+    if (!state.visible || !state.activeSection) {
+      return false;
+    }
+    const key = `$DIL2:$DIL3`;
+    try {
+      storage?.removeItem(`portfolio-document:$DIL4`);
+    } catch (error) {
+      console.error("Could not reset document:", error);
+
+      return false;
+    }
+
+    editedDocuments.delete(key);
+
+    revision++;
+
+    notify();
+
+    return true;
+  }
+
+  function exportDocuments() {
+    const documents = {};
+    for (let drawer = 1; drawer <= 4; drawer++) {
+      documents[drawer] = {};
+      for (const section of sections) {
+        documents[drawer][section.id] = getDocument(drawer, section.id);
+      }
+    }
+    return {
+      version: 1,
+      documents,
+    };
   }
 
   const unsubscribeCabinet = cabinetController.subscribe(
@@ -149,6 +203,8 @@ export function createContentController(cabinetController, storage = null) {
     subscribe,
     selectSection,
     saveActiveDocument,
+    resetActiveDocument,
+    exportDocuments,
     dispose,
   };
 }

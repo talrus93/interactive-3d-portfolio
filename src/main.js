@@ -12,6 +12,7 @@ import { createCabinetInteractions } from "./cabinet/interactions.js";
 import { createCabinetControls } from "./ui/cabinetControls.js";
 
 import { createContentController } from "./content/contentController.js";
+import { downloadJson } from "./content/documentExport.js";
 import { createTabRegistry } from "./cabinet/tabRegistry.js";
 import { createFolderContent } from "./ui/folderContent.js";
 
@@ -82,6 +83,14 @@ loader.load(
       cabinetController,
       window.localStorage,
     );
+
+    if (import.meta.env.DEV) {
+      window.exportPortfolio = () => {
+        const data = contentController.exportDocuments();
+
+        downloadJson(data, "portfolio.json");
+      };
+    }
     const tabRegistry = createTabRegistry(cabinet);
 
     const paperRegistry = createPaperRegistry(cabinet);
