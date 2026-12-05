@@ -3,6 +3,11 @@ import * as THREE from "three";
 
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { createViewer, frameObject } from "./core/viewer.js";
+
+import { createCameraController } from "./core/cameraController.js";
+
+import { getFolderFocus } from "./core/folderFocus.js";
+
 import { addDevelopmentLights } from "./environment/lighting.js";
 import { createAnimationPlayer } from "./cabinet/animationPlayer.js";
 import { createFolderSequences } from "./cabinet/folderSequences.js";
@@ -32,6 +37,7 @@ const loader = new GLTFLoader();
 const app = document.querySelector("#app");
 
 const { scene, camera, renderer, controls } = createViewer(app);
+const cameraController = createCameraController(camera, controls);
 addDevelopmentLights(scene);
 
 let animationPlayer = null;
@@ -208,6 +214,36 @@ loader.load(
 
     frameObject(cabinet, camera, controls);
 
+    const overviewPosition = camera.position.clone();
+
+    const overviewTarget = controls.target.clone();
+
+    let focusedDrawer = null;
+    cabinetController.subscribe(({ phase, activeDrawer }) => {
+      if (phase === "open" && activeDrawer !== focusedDrawer) {
+        const paper = paperRegistry.getPaper(activeDrawer);
+        const id = String(activeDrawer).padStart(2, "0");
+        const folder = cabinet.getObjectByName(`FLD_Set_${id}_Root`);
+        if (!paper || !folder) {
+          return;
+        }
+        const focus = getFolderFocus(paper, folder, camera);
+        cameraController.moveTo(focus.position, focus.target, 1.2);
+        focusedDrawer = activeDrawer;
+
+        return;
+      }
+
+      if (phase === "closing" || phase === "switching" || phase === "closed") {
+        if (focusedDrawer === null) {
+          return;
+        }
+        focusedDrawer = null;
+
+        cameraController.moveTo(overviewPosition, overviewTarget, 1.2);
+      }
+    });
+
     const calibration = createTabCalibration(
       renderer.domElement,
       camera,
@@ -243,9 +279,12 @@ function animate() {
   if (animationPlayer) {
     animationPlayer.update(delta);
   }
-  controls.update();
+  if (!cameraController.update(delta)) {
+    controls.update();
+  }
   renderer.render(scene, camera);
 }
+
 window.selectDrawer = async (drawerNumber) => {
   if (!cabinetController) {
     console.warn("Cabinet is not ready");
