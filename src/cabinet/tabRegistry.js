@@ -1,3 +1,9 @@
+import {
+  calculateTabSlots,
+  createDividerBody,
+  createDynamicTab,
+} from "./dynamicTabGeometry.js";
+
 const tabDefinitions = {
   1: {
     experience: "FLD_01",
@@ -23,6 +29,11 @@ const tabDefinitions = {
 
 export function createTabRegistry(cabinet) {
   const tabs = new Map();
+  const originalTabs = new Map();
+
+  const layouts = new Map();
+
+  const generatedTabs = new Map();
 
   for (const [drawerId, definitions] of Object.entries(tabDefinitions)) {
     const drawerNumber = Number(drawerId);
@@ -42,8 +53,95 @@ export function createTabRegistry(cabinet) {
         drawerNumber,
         sectionId,
       });
+
+      if (!originalTabs.has(drawerNumber)) {
+        originalTabs.set(drawerNumber, []);
+      }
+      originalTabs.get(drawerNumber).push({
+        object,
+        sectionId,
+        geometry: object.geometry,
+      });
     }
   }
+
+  function syncDrawer(drawerNumber, sections) {
+    const key = JSON.stringify(sections.map((section) => section.id));
+
+    if (layouts.get(drawerNumber) === key) {
+      return;
+    }
+    const originals = originalTabs.get(drawerNumber);
+
+    if (!originals?.length) {
+      return;
+    }
+    for (const mesh of generatedTabs.get(drawerNumber) ?? []) {
+      tabs.delete(mesh);
+
+      mesh.removeFromParent();
+
+      mesh.geometry.dispose();
+    }
+
+    generatedTabs.set(drawerNumber, []);
+    for (const original of originals) {
+      tabs.delete(original.object);
+
+      if (original.object.geometry !== original.geometry) {
+        original.object.geometry.dispose();
+
+        original.object.geometry = original.geometry;
+      }
+    }
+    const isOriginal =
+      sections.length === originals.length &&
+      sections.every(
+        (section, index) => section.id === originals[index].sectionId,
+      );
+
+    if (isOriginal) {
+      for (const original of originals) {
+        tabs.set(original.object, {
+          drawerNumber,
+          sectionId: original.sectionId,
+        });
+      }
+
+      layouts.set(drawerNumber, key);
+
+      return;
+    }
+    for (const original of originals) {
+      original.object.geometry = createDividerBody(original.geometry);
+    }
+    const anchor = originals[0];
+
+    anchor.geometry.computeBoundingBox();
+
+    const bounds = anchor.geometry.boundingBox;
+    const slots = calculateTabSlots(
+      bounds.min.x,
+      bounds.max.x,
+      sections.length,
+    );
+    sections.forEach((section, index) => {
+      const result = createDynamicTab(
+        anchor.object,
+        anchor.geometry,
+        slots[index],
+      );
+      result.object.name = `DynamicTab_${drawerNumber}_${section.id}`;
+      tabs.set(result.object, {
+        drawerNumber,
+        sectionId: section.id,
+        surface: result.surface,
+      });
+      generatedTabs.get(drawerNumber).push(result.object);
+    });
+    layouts.set(drawerNumber, key);
+  }
+
   function findTab(object) {
     let current = object;
     while (current && current !== cabinet) {
@@ -65,5 +163,6 @@ export function createTabRegistry(cabinet) {
   return {
     findTab,
     getAllTabs,
+    syncDrawer,
   };
 }

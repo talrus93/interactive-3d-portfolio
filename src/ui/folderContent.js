@@ -28,6 +28,16 @@ export function createFolderContent(container, contentController) {
   renameButton.type = "button";
   renameButton.textContent = "Rename tab";
 
+  const addTabButton = document.createElement("button");
+
+  addTabButton.type = "button";
+  addTabButton.textContent = "Add tab";
+
+  const removeTabButton = document.createElement("button");
+
+  removeTabButton.type = "button";
+  removeTabButton.textContent = "Remove tab";
+
   const saveButton = document.createElement("button");
 
   saveButton.type = "button";
@@ -54,6 +64,8 @@ export function createFolderContent(container, contentController) {
     titleInput,
     editButton,
     renameButton,
+    addTabButton,
+    removeTabButton,
     saveButton,
     cancelButton,
     resetButton,
@@ -80,6 +92,10 @@ export function createFolderContent(container, contentController) {
 
     renameButton.hidden = enabled || !import.meta.env.DEV;
 
+    addTabButton.hidden = enabled || !import.meta.env.DEV;
+
+    removeTabButton.hidden = enabled || !import.meta.env.DEV;
+
     saveButton.hidden = !enabled;
     cancelButton.hidden = !enabled;
     resetButton.hidden = !enabled || !import.meta.env.DEV;
@@ -93,6 +109,12 @@ export function createFolderContent(container, contentController) {
       setEditing(false);
       return;
     }
+
+    const tabCount = contentController.getTabs(activeDrawer).length;
+
+    addTabButton.disabled = tabCount >= 6;
+
+    removeTabButton.disabled = tabCount <= 1;
 
     const key = `${activeDrawer}:${activeSection}:${revision}`;
 
@@ -164,6 +186,39 @@ export function createFolderContent(container, contentController) {
     status.textContent = renamed
       ? "Tab renamed."
       : "Enter a valid name of up to 24 characters.";
+  });
+
+  addTabButton.addEventListener("click", () => {
+    const name = window.prompt("Enter the name of the new tab:");
+
+    if (name === null) {
+      return;
+    }
+
+    const added = contentController.addTab(name);
+
+    status.textContent = added ? "New tab created." : "Could not add tab.";
+  });
+
+  removeTabButton.addEventListener("click", () => {
+    const state = contentController.getState();
+
+    const name = contentController.getTabName(
+      state.activeDrawer,
+      state.activeSection,
+    );
+
+    const confirmed = window.confirm(
+      `Remove the "${name}" tab from this folder?`,
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    const removed = contentController.removeActiveTab();
+
+    status.textContent = removed ? "Tab removed." : "Could not remove tab.";
   });
 
   saveButton.addEventListener("click", () => {

@@ -50,64 +50,91 @@ function getAutomaticPlacement(tabObject) {
 }
 
 export function initializeTabLabels(tabRegistry, contentController) {
-  let count = 0;
-  const labels = [];
-
-  for (const tab of tabRegistry.getAllTabs()) {
-    let localMatrix = getAutomaticPlacement(tab.object);
-
-    if (!localMatrix) {
-      const key = `${tab.drawerNumber}:${tab.sectionId}`;
-      const placement = tabPlacements[key];
-
-      if (
-        !Array.isArray(placement) ||
-        placement.length !== 16 ||
-        !placement.every(Number.isFinite)
-      ) {
-        console.warn("No label placement:", tab.object.name);
-        continue;
-      }
-
-      localMatrix = new THREE.Matrix4().fromArray(placement);
-    }
-
-    const text = contentController.getTabName(tab.drawerNumber, tab.sectionId);
-
-    if (!text) {
-      continue;
-    }
-
-    const label = attachTabLabel(tab.object, text, localMatrix);
-
-    labels.push({
-      label,
-      text,
-      active: false,
-      drawerNumber: tab.drawerNumber,
-      sectionId: tab.sectionId,
-    });
-
-    count++;
-  }
-  console.log("Initialized tab labels:", count);
+  const labels = new Map();
 
   function update({ visible, activeDrawer, activeSection }) {
-    for (const entry of labels) {
-      const active =
-        visible &&
-        entry.drawerNumber === activeDrawer &&
-        entry.sectionId === activeSection;
-      const text = contentController.getTabName(
-        entry.drawerNumber,
-        entry.sectionId,
-      );
+    const tabs = tabRegistry.getAllTabs();
 
-      if (entry.active === active && entry.text === text) {
+    const currentObjects = new Set(tabs.map((tab) => tab.object));
+    for (const [object, entry] of labels) {
+      if (currentObjects.has(object)) {
         continue;
       }
-      entry.active = active;
-      entry.text = text;
+
+      entry.label.removeFromParent();
+
+      entry.label.geometry.dispose();
+
+      entry.label.material.map?.dispose();
+
+      entry.label.material.dispose();
+
+      labels.delete(object);
+    }
+
+    for (const tab of tabs) {
+      const text = contentController.getTabName(
+        tab.drawerNumber,
+        tab.sectionId,
+      );
+
+      if (!text) {
+        continue;
+      }
+
+      const active =
+        visible &&
+        tab.drawerNumber === activeDrawer &&
+        tab.sectionId === activeSection;
+      let entry = labels.get(tab.object);
+      if (!entry) {
+        let localMatrix;
+
+        if (tab.surface) {
+          localMatrix = new THREE.Matrix4().makeTranslation(
+            tab.surface.center.x,
+            tab.surface.center.y,
+            tab.surface.center.z,
+          );
+          const width = Math.min(0.1, tab.surface.width * 0.82);
+
+          localMatrix.multiply(
+            new THREE.Matrix4().makeScale(width / 0.1, 1, 1),
+          );
+        } else {
+          localMatrix = getAutomaticPlacement(tab.object);
+
+          if (!localMatrix) {
+            const key = `${tab.drawerNumber}:${tab.sectionId}`;
+
+            const placement = tabPlacements[key];
+
+            if (
+              Array.isArray(placement) &&
+              placement.length === 16 &&
+              placement.every(Number.isFinite)
+            ) {
+              localMatrix = new THREE.Matrix4().fromArray(placement);
+            }
+          }
+        }
+        if (!localMatrix) {
+          continue;
+        }
+        const label = attachTabLabel(tab.object, text, localMatrix);
+
+        entry = {
+          label,
+          text,
+          active: false,
+        };
+
+        labels.set(tab.object, entry);
+      }
+      if (entry.text === text && entry.active === active) {
+        continue;
+      }
+
       const previousTexture = entry.label.material.map;
 
       entry.label.material.map = createTextTexture(
@@ -116,6 +143,10 @@ export function initializeTabLabels(tabRegistry, contentController) {
       );
 
       previousTexture.dispose();
+
+      entry.text = text;
+
+      entry.active = active;
     }
   }
   return {

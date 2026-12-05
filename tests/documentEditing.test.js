@@ -185,3 +185,64 @@ test("Invalid tab names are rejected", () => {
 
   controller.dispose();
 });
+
+test("A new tab has an independent document", () => {
+  const controller = createContentController(
+    createMockCabinet(),
+    createMockStorage(),
+  );
+
+  assert.equal(controller.addTab("Education"), true);
+
+  assert.equal(controller.getTabs(1).length, 4);
+
+  assert.equal(controller.getTabs(2).length, 3);
+
+  assert.equal(controller.getState().content.title, "Education");
+
+  controller.saveActiveDocument(
+    "My university education.",
+    "Education history",
+  );
+
+  assert.equal(controller.getState().content.title, "Education history");
+
+  controller.dispose();
+});
+
+test("Removing a tab selects a remaining tab", () => {
+  const controller = createContentController(
+    createMockCabinet(),
+    createMockStorage(),
+  );
+
+  const removedId = controller.getState().activeSection;
+
+  assert.equal(controller.removeActiveTab(), true);
+
+  assert.equal(controller.getTabs(1).length, 2);
+
+  assert.equal(controller.selectSection(removedId), false);
+
+  assert.notEqual(controller.getState().activeSection, removedId);
+
+  controller.dispose();
+});
+
+test("Custom tab configuration survives recreation", () => {
+  const storage = createMockStorage();
+
+  const first = createContentController(createMockCabinet(), storage);
+
+  first.addTab("Education");
+
+  first.dispose();
+
+  const second = createContentController(createMockCabinet(), storage);
+
+  assert.equal(second.getTabs(1).length, 4);
+
+  assert.equal(second.getTabs(1)[3].label, "Education");
+
+  second.dispose();
+});

@@ -21,8 +21,6 @@ import { downloadJson } from "./content/documentExport.js";
 import { createTabRegistry } from "./cabinet/tabRegistry.js";
 import { createFolderContent } from "./ui/folderContent.js";
 
-import { createTabCalibration } from "./cabinet/tabCalibration.js";
-
 import { initializeTabLabels } from "./cabinet/tabLabels.js";
 
 import { getTabSurface } from "./cabinet/tabGeometry.js";
@@ -117,7 +115,13 @@ loader.load(
 
     const tabLabels = initializeTabLabels(tabRegistry, contentController);
 
-    contentController.subscribe(tabLabels.update);
+    contentController.subscribe((state) => {
+      for (let drawer = 1; drawer <= 4; drawer++) {
+        tabRegistry.syncDrawer(drawer, contentController.getTabs(drawer));
+      }
+
+      tabLabels.update(state);
+    });
 
     const surfaceResults = tabRegistry.getAllTabs().map((tab) => {
       const surface = getTabSurface(tab.object);
@@ -243,17 +247,6 @@ loader.load(
         cameraController.moveTo(overviewPosition, overviewTarget, 1.2);
       }
     });
-
-    const calibration = createTabCalibration(
-      renderer.domElement,
-      camera,
-      cabinet,
-      tabRegistry,
-    );
-
-    window.calibrateTab = calibration.calibrate;
-    window.exportTabPlacements = calibration.exportPlacements;
-    window.cancelTabCalibration = calibration.cancelCalibration;
 
     console.log("GLB loaded successfully");
     console.log("Animations:", animations);
