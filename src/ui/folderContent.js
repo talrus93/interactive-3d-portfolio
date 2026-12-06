@@ -5,6 +5,8 @@ import {
 
 import { createDocumentEditor } from "./documentEditor.js";
 
+import { parseDocumentLinks } from "../content/documentLinks.js";
+
 export function createFolderContent(container, contentController) {
   const panel = document.createElement("section");
 
@@ -27,6 +29,12 @@ export function createFolderContent(container, contentController) {
 
   renameButton.type = "button";
   renameButton.textContent = "Rename tab";
+
+  const insertLinkButton = document.createElement("button");
+
+  insertLinkButton.type = "button";
+
+  insertLinkButton.textContent = "Insert link";
 
   const addTabButton = document.createElement("button");
 
@@ -67,6 +75,7 @@ export function createFolderContent(container, contentController) {
     addTabButton,
     removeTabButton,
     saveButton,
+    insertLinkButton,
     cancelButton,
     resetButton,
     body,
@@ -97,6 +106,7 @@ export function createFolderContent(container, contentController) {
     removeTabButton.hidden = enabled || !import.meta.env.DEV;
 
     saveButton.hidden = !enabled;
+    insertLinkButton.hidden = !enabled;
     cancelButton.hidden = !enabled;
     resetButton.hidden = !enabled || !import.meta.env.DEV;
   }
@@ -147,7 +157,23 @@ export function createFolderContent(container, contentController) {
             : "p";
       const element = document.createElement(tag);
 
-      element.textContent = block.text;
+      const parts = parseDocumentLinks(block.text);
+
+      for (const part of parts) {
+        if (part.href) {
+          const link = document.createElement("a");
+
+          link.href = part.href;
+          link.textContent = part.text;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+
+          element.appendChild(link);
+        } else {
+          element.appendChild(document.createTextNode(part.text));
+        }
+      }
+
       if (block.bold) {
         element.style.fontWeight = "700";
       }
@@ -219,6 +245,14 @@ export function createFolderContent(container, contentController) {
     const removed = contentController.removeActiveTab();
 
     status.textContent = removed ? "Tab removed." : "Could not remove tab.";
+  });
+
+  insertLinkButton.addEventListener("mousedown", (event) => {
+    event.preventDefault();
+  });
+
+  insertLinkButton.addEventListener("click", () => {
+    editor.insertLink();
   });
 
   saveButton.addEventListener("click", () => {

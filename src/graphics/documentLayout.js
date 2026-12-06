@@ -1,3 +1,4 @@
+import { parseDocumentLinks } from "../content/documentLinks.js";
 const blockStyles = {
   heading: {
     fontSize: 52,
@@ -23,23 +24,51 @@ const blockStyles = {
 };
 
 function wrapText(context, text, maxWidth) {
-  const words = text.split(/\s+/);
+  const parts = parseDocumentLinks(text);
+
   const lines = [];
 
-  let line = "";
+  let runs = [];
+  let x = 0;
+  let needsSpace = false;
 
-  for (const word of words) {
-    const candidate = line ? `${line} ${word}` : word;
+  for (const part of parts) {
+    const tokens = part.text.match(/\s+|\S+/g) ?? [];
 
-    if (line && context.measureText(candidate).width > maxWidth) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = candidate;
+    for (const token of tokens) {
+      if (/^\s+$/.test(token)) {
+        needsSpace = true;
+        continue;
+      }
+
+      let gap = needsSpace && runs.length ? context.measureText(" ").width : 0;
+
+      const width = Math.min(context.measureText(token).width, maxWidth);
+
+      if (runs.length && x + gap + width > maxWidth) {
+        lines.push(runs);
+
+        runs = [];
+        x = 0;
+        gap = 0;
+      }
+
+      x += gap;
+
+      runs.push({
+        text: token,
+        href: part.href,
+        x,
+        width,
+      });
+
+      x += width;
+      needsSpace = false;
     }
   }
-  if (line) {
-    lines.push(line);
+
+  if (runs.length) {
+    lines.push(runs);
   }
 
   return lines;
@@ -50,14 +79,16 @@ export function layoutDocument(context, blocks, maxWidth, startY) {
   let y = startY;
   for (const block of blocks) {
     const style = blockStyles[block.type] ?? blockStyles.paragraph;
+    const href = getDocumentLink(block.text);
     const weight = block.bold ? 700 : style.fontWeight;
     const italic = block.italic ? "italic " : "";
     const font = `${italic}${weight} ${style.fontSize}px Arial`;
     context.font = font;
+
     const wrapped = wrapText(context, block.text, maxWidth);
-    for (const text of wrapped) {
+    for (const runs of wrapped) {
       lines.push({
-        text,
+        runs,
         y,
         font,
         color: style.color,

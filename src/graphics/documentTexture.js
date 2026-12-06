@@ -31,6 +31,25 @@ export function createDocumentTexture(content, aspect) {
   const maxScroll = Math.max(0, documentHeight - canvas.height);
 
   let scrollY = 0;
+  const linkRegions = [];
+
+  for (const line of layout.lines) {
+    for (const run of line.runs) {
+      if (!run.href) {
+        continue;
+      }
+
+      linkRegions.push({
+        x: margin + run.x,
+        y: line.y,
+        width: run.width,
+        height: line.lineHeight,
+        href: run.href,
+      });
+    }
+  }
+
+  context.font = line.font;
 
   const texture = new THREE.CanvasTexture(canvas);
 
@@ -61,17 +80,40 @@ export function createDocumentTexture(content, aspect) {
         continue;
       }
       context.font = line.font;
-      context.fillStyle = line.color;
-      context.fillText(line.text, margin, line.y, maxWidth);
-      if (line.underline) {
-        const width = Math.min(context.measureText(line.text).width, maxWidth);
-        context.fillRect(margin, line.y + line.fontSize * 1.05, width, 2);
+
+      for (const run of line.runs) {
+        context.fillStyle = run.href ? "#28649d" : line.color;
+
+        context.fillText(run.text, margin + run.x, line.y, run.width);
+
+        if (run.href || line.underline) {
+          context.fillRect(
+            margin + run.x,
+            line.y + line.fontSize * 1.05,
+            run.width,
+            2,
+          );
+        }
       }
     }
 
     context.restore();
 
     texture.needsUpdate = true;
+  }
+
+  function getLinkAtUV(uv) {
+    const x = uv.x * canvas.width;
+
+    const y = (1 - uv.y) * canvas.height + scrollY;
+    const region = linkRegions.find(
+      (link) =>
+        x >= link.x &&
+        x <= link.x + link.width &&
+        y >= link.y &&
+        y <= link.y + link.height,
+    );
+    return region?.href ?? null;
   }
 
   function scrollBy(amount) {
@@ -94,5 +136,6 @@ export function createDocumentTexture(content, aspect) {
     texture,
     scrollBy,
     maxScroll,
+    getLinkAtUV,
   };
 }

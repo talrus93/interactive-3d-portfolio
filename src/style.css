@@ -133,3 +133,9 @@ canvas {
 .folder-content [hidden] {
   display: none;
 }
+
+.document-body a {
+  color: #28649d;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
