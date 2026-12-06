@@ -49,8 +49,6 @@ export function createDocumentTexture(content, aspect) {
     }
   }
 
-  context.font = line.font;
-
   const texture = new THREE.CanvasTexture(canvas);
 
   texture.colorSpace = THREE.SRGBColorSpace;

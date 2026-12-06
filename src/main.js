@@ -192,6 +192,11 @@ loader.load(
       console.table(results);
     };
 
+    createCabinetControls(app, cabinetController);
+    createFolderContent(app, contentController);
+
+    const paperContent = createPaperContent(paperRegistry, contentController);
+
     createCabinetInteractions(
       renderer.domElement,
       camera,
@@ -199,13 +204,8 @@ loader.load(
       cabinetController,
       tabRegistry,
       contentController,
+      paperContent,
     );
-
-    createCabinetControls(app, cabinetController);
-    createFolderContent(app, contentController);
-
-    const paperContent = createPaperContent(paperRegistry, contentController);
-
     createPaperInteractions(
       renderer.domElement,
       camera,

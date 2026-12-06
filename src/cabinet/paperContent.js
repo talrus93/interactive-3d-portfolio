@@ -121,6 +121,16 @@ export function createPaperContent(paperRegistry, contentController) {
     return (entry?.document?.maxScroll ?? 0) > 0;
   }
 
+  function getActiveDocument() {
+    const { visible, activeDrawer } = contentController.getState();
+
+    if (!visible) {
+      return null;
+    }
+
+    return overlays.get(activeDrawer) ?? null;
+  }
+
   const unsubscribe = contentController.subscribe(update);
   function dispose() {
     unsubscribe();
@@ -141,6 +151,7 @@ export function createPaperContent(paperRegistry, contentController) {
   return {
     scrollActivePaper,
     canScrollActivePaper,
+    getActiveDocument,
     dispose,
   };
 }

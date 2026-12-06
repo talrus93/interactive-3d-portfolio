@@ -79,7 +79,7 @@ export function layoutDocument(context, blocks, maxWidth, startY) {
   let y = startY;
   for (const block of blocks) {
     const style = blockStyles[block.type] ?? blockStyles.paragraph;
-    const href = getDocumentLink(block.text);
+
     const weight = block.bold ? 700 : style.fontWeight;
     const italic = block.italic ? "italic " : "";
     const font = `${italic}${weight} ${style.fontSize}px Arial`;

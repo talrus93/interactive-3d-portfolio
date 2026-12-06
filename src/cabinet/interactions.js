@@ -7,6 +7,7 @@ export function createCabinetInteractions(
   controller,
   tabRegistry,
   contentController,
+  paperContent,
 ) {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
@@ -28,6 +29,24 @@ export function createCabinetInteractions(
       return null;
     }
     return intersections[0].object;
+  }
+
+  function getClickedLink(object) {
+    const entry = paperContent.getActiveDocument();
+
+    if (
+      !entry?.document ||
+      !entry.overlay.visible ||
+      object !== entry.overlay.parent
+    ) {
+      return null;
+    }
+    const hits = [];
+
+    THREE.Mesh.prototype.raycast.call(entry.overlay, raycaster, hits);
+    const uv = hits[0]?.uv;
+
+    return uv ? entry.document.getLinkAtUV(uv) : null;
   }
 
   function getDrawerNumber(object) {
@@ -83,6 +102,12 @@ export function createCabinetInteractions(
     }
 
     const object = getClickedObject(event);
+
+    if (getClickedLink(object)) {
+      canvas.style.cursor = "pointer";
+
+      return;
+    }
     const target = getInteractionTarget(object);
 
     canvas.style.cursor = target !== null ? "pointer" : "default";
@@ -140,6 +165,13 @@ export function createCabinetInteractions(
     }
 
     const object = getClickedObject(event);
+    const href = getClickedLink(object);
+
+    if (href) {
+      window.open(href, "_blank", "noopener,noreferrer");
+
+      return;
+    }
     const target = getInteractionTarget(object);
 
     if (!target) {
