@@ -1,11 +1,12 @@
 import {
   getDocumentBlocks,
   documentToText,
+  documentFontSizes,
 } from "../content/documentBlocks.js";
 
 import { createDocumentEditor } from "./documentEditor.js";
 
-import { parseDocumentLinks } from "../content/documentLinks.js";
+import { parseDocumentFormatting } from "../content/documentFormatting.js";
 
 export function createFolderContent(container, contentController) {
   const panel = document.createElement("section");
@@ -35,6 +36,43 @@ export function createFolderContent(container, contentController) {
   insertLinkButton.type = "button";
 
   insertLinkButton.textContent = "Insert link";
+
+  const boldButton = document.createElement("button");
+
+  boldButton.type = "button";
+  boldButton.textContent = "B";
+  boldButton.style.fontWeight = "bold";
+  boldButton.title = "Bold (Ctrl+B)";
+  boldButton.setAttribute("aria-label", "Bold");
+
+  const fontSizeSelect = document.createElement("select");
+
+  fontSizeSelect.setAttribute("aria-label", "Paragraph font size");
+
+  const placeholder = document.createElement("option");
+
+  placeholder.value = "";
+  placeholder.textContent = "Font size";
+  placeholder.disabled = true;
+  placeholder.selected = true;
+
+  fontSizeSelect.appendChild(placeholder);
+
+  const defaultSize = document.createElement("option");
+
+  defaultSize.value = "default";
+  defaultSize.textContent = "Default";
+
+  fontSizeSelect.appendChild(defaultSize);
+
+  for (const size of documentFontSizes) {
+    const option = document.createElement("option");
+
+    option.value = String(size);
+    option.textContent = `${size} px`;
+
+    fontSizeSelect.appendChild(option);
+  }
 
   const addTabButton = document.createElement("button");
 
@@ -76,6 +114,8 @@ export function createFolderContent(container, contentController) {
     removeTabButton,
     saveButton,
     insertLinkButton,
+    boldButton,
+    fontSizeSelect,
     cancelButton,
     resetButton,
     body,
@@ -107,6 +147,9 @@ export function createFolderContent(container, contentController) {
 
     saveButton.hidden = !enabled;
     insertLinkButton.hidden = !enabled;
+    boldButton.hidden = !enabled;
+    fontSizeSelect.hidden = !enabled;
+    fontSizeSelect.value = "";
     cancelButton.hidden = !enabled;
     resetButton.hidden = !enabled || !import.meta.env.DEV;
   }
@@ -156,22 +199,28 @@ export function createFolderContent(container, contentController) {
             ? "h4"
             : "p";
       const element = document.createElement(tag);
-
-      const parts = parseDocumentLinks(block.text);
+      const parts = parseDocumentFormatting(block.text);
 
       for (const part of parts) {
+        const node = document.createElement(part.href ? "a" : "span");
+
+        node.textContent = part.text;
+
         if (part.href) {
-          const link = document.createElement("a");
-
-          link.href = part.href;
-          link.textContent = part.text;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-
-          element.appendChild(link);
-        } else {
-          element.appendChild(document.createTextNode(part.text));
+          node.href = part.href;
+          node.target = "_blank";
+          node.rel = "noopener noreferrer";
         }
+
+        if (part.bold) {
+          node.style.fontWeight = "700";
+        }
+
+        element.appendChild(node);
+      }
+
+      if (block.fontSize) {
+        element.style.fontSize = `${block.fontSize}px`;
       }
 
       if (block.bold) {
@@ -255,6 +304,28 @@ export function createFolderContent(container, contentController) {
     editor.insertLink();
   });
 
+  boldButton.addEventListener("mousedown", (event) => {
+    event.preventDefault();
+  });
+
+  boldButton.addEventListener("click", () => {
+    editor.toggleBold();
+  });
+
+  fontSizeSelect.addEventListener("change", () => {
+    const value = fontSizeSelect.value;
+
+    if (!value) {
+      return;
+    }
+
+    const size = value === "default" ? null : Number(value);
+
+    editor.setParagraphFontSize(size);
+
+    fontSizeSelect.value = "";
+  });
+
   saveButton.addEventListener("click", () => {
     const saved = contentController.saveActiveDocument(
       editor.getText(),
@@ -293,14 +364,22 @@ export function createFolderContent(container, contentController) {
   });
 
   function onKeyDown(event) {
-    if (
-      editing &&
-      (event.ctrlKey || event.metaKey) &&
-      event.key.toLowerCase() === "s"
-    ) {
+    if (!editing || !(event.ctrlKey || event.metaKey)) {
+      return;
+    }
+
+    const key = event.key.toLowerCase();
+
+    if (key === "s") {
       event.preventDefault();
 
       saveButton.click();
+    }
+
+    if (key === "b" && event.target.classList?.contains("document-editor")) {
+      event.preventDefault();
+
+      boldButton.click();
     }
   }
   window.addEventListener("keydown", onKeyDown);

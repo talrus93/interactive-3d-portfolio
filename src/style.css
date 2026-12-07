@@ -62,7 +62,7 @@ canvas {
 .folder-content {
   position: absolute;
   top: 24px;
-  right: 24px;
+  left: 55px;
   z-index: 10;
 
   width: min(280px, calc(100% - 80px));
@@ -138,4 +138,11 @@ canvas {
   color: #28649d;
   text-decoration: underline;
   overflow-wrap: anywhere;
+}
+
+.folder-content select {
+  padding: 8px;
+  margin: 0 8px 12px 0;
+  font: inherit;
+  cursor: pointer;
 }

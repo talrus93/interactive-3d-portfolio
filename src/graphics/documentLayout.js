@@ -1,4 +1,4 @@
-import { parseDocumentLinks } from "../content/documentLinks.js";
+import { parseDocumentFormatting } from "../content/documentFormatting.js";
 const blockStyles = {
   heading: {
     fontSize: 52,
@@ -23,8 +23,8 @@ const blockStyles = {
   },
 };
 
-function wrapText(context, text, maxWidth) {
-  const parts = parseDocumentLinks(text);
+function wrapText(context, text, maxWidth, fontSize, baseWeight, italic) {
+  const parts = parseDocumentFormatting(text);
 
   const lines = [];
 
@@ -33,6 +33,11 @@ function wrapText(context, text, maxWidth) {
   let needsSpace = false;
 
   for (const part of parts) {
+    const weight = part.bold ? 700 : baseWeight;
+
+    const font = `${italic}${weight} ${fontSize}px Arial`;
+
+    context.font = font;
     const tokens = part.text.match(/\s+|\S+/g) ?? [];
 
     for (const token of tokens) {
@@ -60,6 +65,7 @@ function wrapText(context, text, maxWidth) {
         href: part.href,
         x,
         width,
+        font,
       });
 
       x += width;
@@ -80,24 +86,40 @@ export function layoutDocument(context, blocks, maxWidth, startY) {
   for (const block of blocks) {
     const style = blockStyles[block.type] ?? blockStyles.paragraph;
 
+    const fontSize = block.fontSize
+      ? block.fontSize * (38 / 16)
+      : style.fontSize;
+
+    const lineHeight = style.lineHeight * (fontSize / style.fontSize);
+
     const weight = block.bold ? 700 : style.fontWeight;
+
     const italic = block.italic ? "italic " : "";
-    const font = `${italic}${weight} ${style.fontSize}px Arial`;
+
+    const font = `${italic}${weight} ${fontSize}px Arial`;
+
     context.font = font;
 
-    const wrapped = wrapText(context, block.text, maxWidth);
+    const wrapped = wrapText(
+      context,
+      block.text,
+      maxWidth,
+      fontSize,
+      weight,
+      italic,
+    );
     for (const runs of wrapped) {
       lines.push({
         runs,
         y,
         font,
         color: style.color,
-        lineHeight: style.lineHeight,
-        fontSize: style.fontSize,
+        lineHeight,
+        fontSize,
         underline: block.underline,
       });
 
-      y += style.lineHeight;
+      y += lineHeight;
     }
     y += style.gapAfter;
   }
