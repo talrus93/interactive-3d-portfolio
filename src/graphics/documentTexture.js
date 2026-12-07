@@ -80,6 +80,7 @@ export function createDocumentTexture(content, aspect) {
       context.font = line.font;
 
       for (const run of line.runs) {
+        context.font = run.font;
         context.fillStyle = run.href ? "#28649d" : line.color;
 
         context.fillText(run.text, margin + run.x, line.y, run.width);
