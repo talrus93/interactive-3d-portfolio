@@ -8,7 +8,8 @@ import { createCameraController } from "./core/cameraController.js";
 
 import { getFolderFocus } from "./core/folderFocus.js";
 
-import { addDevelopmentLights } from "./environment/lighting.js";
+import { addCinematicLights } from "./environment/lighting.js";
+import { createFloor } from "./environment/floor.js";
 import { createAnimationPlayer } from "./cabinet/animationPlayer.js";
 import { createFolderSequences } from "./cabinet/folderSequences.js";
 
@@ -36,7 +37,6 @@ const app = document.querySelector("#app");
 
 const { scene, camera, renderer, controls } = createViewer(app);
 const cameraController = createCameraController(camera, controls);
-addDevelopmentLights(scene);
 
 let animationPlayer = null;
 let cabinetController = null;
@@ -50,6 +50,16 @@ loader.load(
     const cabinet = gltf.scene;
     const animations = gltf.animations;
     scene.add(cabinet);
+
+    cabinet.traverse((object) => {
+      if (object.isMesh) {
+        object.castShadow = true;
+
+        object.receiveShadow = true;
+      }
+    });
+    createFloor(scene, cabinet);
+    addCinematicLights(scene, cabinet);
     const objectList = [];
     cabinet.traverse((object) => {
       objectList.push({

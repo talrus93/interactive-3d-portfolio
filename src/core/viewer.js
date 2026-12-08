@@ -3,7 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 export function createViewer(container) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xeeeeee);
+  scene.background = new THREE.Color(0x050505);
 
   const camera = new THREE.PerspectiveCamera(
     45,
@@ -17,6 +17,10 @@ export function createViewer(container) {
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
   });
+
+  renderer.shadowMap.enabled = true;
+
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   renderer.setPixelRatio(1);
 
