@@ -9,8 +9,8 @@ export function createFloor(scene, cabinet) {
   const geometry = new THREE.PlaneGeometry(100, 100);
 
   const material = new THREE.MeshStandardMaterial({
-    color: 0x292622,
-    roughness: 0.65,
+    color: 0x181818,
+    roughness: 0.5,
     metalness: 0,
   });
 

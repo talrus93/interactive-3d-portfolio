@@ -11,7 +11,7 @@ export function addCinematicLights(scene, cabinet) {
 
   const scale = Math.max(size.x, size.y, size.z);
 
-  const ambientLight = new THREE.HemisphereLight(0xfff0df, 0x303038, 0.35);
+  const ambientLight = new THREE.HemisphereLight(0xfff0df, 0x303038, 0.15);
 
   scene.add(ambientLight);
 
@@ -27,7 +27,7 @@ export function addCinematicLights(scene, cabinet) {
 
   scene.add(keyLight.target);
 
-  keyLight.angle = Math.PI / 5;
+  keyLight.angle = Math.PI / 7;
 
   keyLight.penumbra = 0.55;
 
@@ -41,11 +41,12 @@ export function addCinematicLights(scene, cabinet) {
 
   keyLight.shadow.camera.far = scale * 6;
 
-  keyLight.shadow.normalBias = 0.001;
+  keyLight.shadow.normalBias = 0.005;
+  keyLight.shadow.bias = -0.0001;
 
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0xfff4e8, 0.45);
+  const fillLight = new THREE.DirectionalLight(0xfff4e8, 0.15);
 
   fillLight.position.set(
     center.x - scale,

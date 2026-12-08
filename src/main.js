@@ -56,6 +56,9 @@ loader.load(
         object.castShadow = true;
 
         object.receiveShadow = true;
+        if (object.material?.normalMap) {
+          object.material.normalScale.set(0.3, 0.3);
+        }
       }
     });
     createFloor(scene, cabinet);
