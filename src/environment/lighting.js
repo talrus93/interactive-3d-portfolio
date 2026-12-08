@@ -36,6 +36,7 @@ export function addCinematicLights(scene, cabinet) {
   keyLight.castShadow = true;
 
   keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.radius = 3;
 
   keyLight.shadow.camera.near = scale * 0.05;
 

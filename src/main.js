@@ -10,6 +10,8 @@ import { getFolderFocus } from "./core/folderFocus.js";
 
 import { addCinematicLights } from "./environment/lighting.js";
 import { createFloor } from "./environment/floor.js";
+import { applyCabinetMaterials } from "./environment/cabinetMaterials.js";
+import { createStudioReflections } from "./environment/studioReflections.js";
 import { createAnimationPlayer } from "./cabinet/animationPlayer.js";
 import { createFolderSequences } from "./cabinet/folderSequences.js";
 
@@ -63,6 +65,9 @@ loader.load(
     });
     createFloor(scene, cabinet);
     addCinematicLights(scene, cabinet);
+    const studioReflections = createStudioReflections(renderer);
+
+    applyCabinetMaterials(cabinet, studioReflections.texture);
     const objectList = [];
     cabinet.traverse((object) => {
       objectList.push({
