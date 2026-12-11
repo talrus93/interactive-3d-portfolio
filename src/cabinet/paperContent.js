@@ -31,6 +31,7 @@ function createPaperOverlay(paper) {
   const material = new THREE.MeshBasicMaterial({
     transparent: true,
     depthWrite: false,
+    toneMapped: false,
   });
 
   const overlay = new THREE.Mesh(geometry, material);

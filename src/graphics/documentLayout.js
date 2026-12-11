@@ -5,7 +5,7 @@ const blockStyles = {
     fontWeight: 700,
     lineHeight: 72,
     gapAfter: 20,
-    color: "#302820",
+    color: "#202020",
   },
   subheading: {
     fontSize: 44,
@@ -19,7 +19,7 @@ const blockStyles = {
     fontWeight: 400,
     lineHeight: 56,
     gapAfter: 28,
-    color: "#51483d",
+    color: "#292929",
   },
 };
 

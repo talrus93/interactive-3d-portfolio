@@ -12,6 +12,7 @@ export function createTabLabel(text) {
     map: texture,
     transparent: true,
     depthWrite: false,
+    toneMapped: false,
   });
 
   const geometry = new THREE.PlaneGeometry(0.1, 0.018);

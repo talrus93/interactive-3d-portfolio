@@ -54,12 +54,14 @@ export function createDocumentTexture(content, aspect) {
   texture.colorSpace = THREE.SRGBColorSpace;
 
   function draw() {
-    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "#f5f2e9";
+
+    context.fillRect(0, 0, canvas.width, canvas.height);
 
     context.save();
     context.translate(0, -scrollY);
 
-    context.fillStyle = "#302820";
+    context.fillStyle = "#202020";
     context.font = "700 64px Arial";
     context.textAlign = "left";
     context.textBaseline = "top";

@@ -12,6 +12,7 @@ import { addCinematicLights } from "./environment/lighting.js";
 import { createFloor } from "./environment/floor.js";
 import { applyCabinetMaterials } from "./environment/cabinetMaterials.js";
 import { createStudioReflections } from "./environment/studioReflections.js";
+import { applyFolderMaterials } from "./environment/folderMaterials.js";
 import { createAnimationPlayer } from "./cabinet/animationPlayer.js";
 import { createFolderSequences } from "./cabinet/folderSequences.js";
 
@@ -68,6 +69,7 @@ loader.load(
     const studioReflections = createStudioReflections(renderer);
 
     applyCabinetMaterials(cabinet, studioReflections.texture);
+    applyFolderMaterials(cabinet);
     const objectList = [];
     cabinet.traverse((object) => {
       objectList.push({
