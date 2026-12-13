@@ -27,9 +27,9 @@ export function addCinematicLights(scene, cabinet) {
 
   scene.add(keyLight.target);
 
-  keyLight.angle = Math.PI / 7;
+  keyLight.angle = Math.PI / 6;
 
-  keyLight.penumbra = 0.55;
+  keyLight.penumbra = 0.75;
 
   keyLight.decay = 2;
 
