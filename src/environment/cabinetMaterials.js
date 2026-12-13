@@ -26,15 +26,15 @@ export function applyCabinetMaterials(cabinet, environmentMap) {
     object.material = material;
     material.envMap = environmentMap;
 
-    material.envMapIntensity = isHandle ? 0.9 : 0.35;
+    material.envMapIntensity = isHandle ? 0.9 : 0.45;
     if (isBody || isDrawerFront) {
       material.color.setHex(isBody ? 0x9e4319 : 0xbc591f);
 
-      material.metalness = 0.25;
+      material.metalness = 0.15;
 
-      material.roughness = 0.45;
+      material.roughness = 0.38;
       if (material.normalMap) {
-        material.normalScale.set(0.3, 0.3);
+        material.normalScale.set(0.4, 0.4);
       }
     }
     if (isHandle) {

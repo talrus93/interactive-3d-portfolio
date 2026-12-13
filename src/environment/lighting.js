@@ -15,12 +15,12 @@ export function addCinematicLights(scene, cabinet) {
 
   scene.add(ambientLight);
 
-  const keyLight = new THREE.SpotLight(0xffd5a5, 20 * scale * scale);
+  const keyLight = new THREE.SpotLight(0xffe2c4, 25 * scale * scale);
 
   keyLight.position.set(
-    center.x + scale * 0.65,
-    bounds.max.y + scale * 0.9,
-    center.z + scale * 1.1,
+    center.x + scale * 0.45,
+    bounds.max.y + scale * 1.4,
+    center.z + scale * 0.8,
   );
 
   keyLight.target.position.copy(center);

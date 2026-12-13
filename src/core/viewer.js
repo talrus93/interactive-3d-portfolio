@@ -21,6 +21,9 @@ export function createViewer(container) {
   renderer.shadowMap.enabled = true;
 
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.AgXToneMapping;
+
+  renderer.toneMappingExposure = 1.0;
 
   renderer.setPixelRatio(1);
 
@@ -54,9 +57,9 @@ export function frameObject(object, camera, controls) {
   controls.target.copy(center);
 
   camera.position.set(
-    center.x + maxSize,
-    center.y + maxSize * 0.6,
-    center.z + maxSize * 1.5,
+    center.x + maxSize * 0.05,
+    center.y + maxSize * 0.65,
+    center.z + maxSize * 1.85,
   );
 
   camera.lookAt(center);
