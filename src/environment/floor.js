@@ -1,14 +1,5 @@
 import * as THREE from "three";
-const surfaceTexture = createFloorTexture();
-
-const material = new THREE.MeshStandardMaterial({
-  color: 0x181818,
-  roughness: 0.5,
-  metalness: 0,
-
-  bumpMap: surfaceTexture,
-  bumpScale: 0.015,
-});
+import { createFloorTexture } from "./floorTexture.js";
 
 export function createFloor(scene, cabinet) {
   cabinet.updateWorldMatrix(true, true);
